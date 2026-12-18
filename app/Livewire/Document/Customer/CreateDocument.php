@@ -55,14 +55,19 @@ class CreateDocument extends Component
         return Customer::query()
             ->select([
                 'id', 'rut', 'nombres', 'apellido_paterno', 'apellido_materno',
-                'condicion_cliente', 'giro', 'direccion_cliente', 'comuna',
+                'condicion_cliente', 'giro', 'direccion_cliente', 'comuna','email_cliente','telefono_fijo','telefono_movil',
             ])
             ->where(function (Builder $query) use ($busqueda): void {
                 $query->where('rut', 'like', '%' . $busqueda . '%')
-                    ->orWhereRaw(
-                        "CONCAT_WS(' ', nombres, apellido_paterno, apellido_materno) LIKE ?",
-                        ['%' . $busqueda . '%']
-                    );
+                   ->orWhereRaw(
+                    "CONCAT_WS(
+                        ' ',
+                        customers.nombres,
+                        customers.apellido_paterno,
+                        customers.apellido_materno
+                    ) LIKE CONCAT('%', REPLACE(?, ' ', '%'), '%')",
+                    [$busqueda]
+                );
             })
             ->orderBy('nombres')
             ->limit(10)
@@ -79,7 +84,7 @@ class CreateDocument extends Component
         return Customer::query()
             ->select([
                 'id', 'rut', 'nombres', 'apellido_paterno', 'apellido_materno',
-                'condicion_cliente', 'giro', 'direccion_cliente', 'comuna',
+                'condicion_cliente', 'giro', 'direccion_cliente', 'comuna','email_cliente','telefono_fijo','telefono_movil',
             ])
             ->find($this->clienteId);
     }

@@ -38,21 +38,13 @@ class DocumentController extends Controller
     }
 
     public function show(Document $document)
-    {
-          
+    {          
         return view('documents.show',compact('document'));
     } 
-
-
 
     public function create()
     {
         return view('documents.customer.create');
     }  
-
-  
-   
-
-
 
 }
