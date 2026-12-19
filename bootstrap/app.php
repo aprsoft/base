@@ -1,20 +1,26 @@
 <?php
 
+use App\Http\Middleware\EnsureWebContext;
 use App\Services\ErrorLog\ErrorLogger;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Stancl\Tenancy\Exceptions\TenantCouldNotBeIdentifiedOnDomainException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
-        web: __DIR__.'/../routes/web.php',
+        web: __DIR__.'/../routes/central.php',
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        $middleware->web(prepend: [EnsureWebContext::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+
+        $exceptions->render(function (TenantCouldNotBeIdentifiedOnDomainException $exception) {
+            return response('Tenant no encontrado.', 404);
+        });
 
         // Evita registrar varias veces la misma instancia
         // de una excepción.
