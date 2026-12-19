@@ -2,6 +2,7 @@
 
 namespace Database\Seeders\Central;
 
+use App\Models\User;
 use Illuminate\Database\Seeder;
 
 class CentralDatabaseSeeder extends Seeder
@@ -13,5 +14,16 @@ class CentralDatabaseSeeder extends Seeder
         }
 
         $this->call(RolePermissionSeeder::class);
+
+
+        User::factory()->create([            
+            'name' => 'SuperAdministrador',            
+            'email' => 'superadmin@aprsoft.cl',
+        ])->assignRole('SuperAdmin');
+
+        User::factory()->create([            
+            'name' => 'Administrador',            
+            'email' => 'admin@aprsoft.cl',
+        ])->assignRole('Admin');
     }
 }
