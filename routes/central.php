@@ -9,6 +9,7 @@ Route::domain(config('tenancy.central_domains')[0])->group(function () {
 
     Route::prefix('central')->name('central.')->group(function () {
         require __DIR__.'/central/auth.php';
+        
         Route::middleware('auth:central')->group(function () {
             Route::get('/',[TenantController::class,'index'])->name('dashboard');
             Route::post('tenants',[TenantController::class,'store'])->name('tenants.store');
