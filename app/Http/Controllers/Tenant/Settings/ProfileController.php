@@ -17,14 +17,14 @@ class ProfileController extends Controller
     {
         Gate::authorize('profile.view');
         return view('tenant.auth.settings.profile', [
-            'user' => $request->user(),
+            'user' => $request->user('tenant'),
         ]);
     }
 
     public function update(Request $request): RedirectResponse
     {
         Gate::authorize('profile.update');
-        $user = $request->user();
+        $user = $request->user('tenant');
 
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
@@ -54,9 +54,9 @@ class ProfileController extends Controller
     {   
  
         Gate::authorize('profile.delete');
-        $user = $request->user();
+        $user = $request->user('tenant');
 
-        Auth::logout();
+        Auth::guard('tenant')->logout();
 
         $user->delete();
 

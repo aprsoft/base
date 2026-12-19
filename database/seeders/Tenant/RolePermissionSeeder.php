@@ -44,13 +44,13 @@ class RolePermissionSeeder extends Seeder
                 'errors.show',
             ];
             foreach ($permissions as $permission) {
-                Permission::firstOrCreate(['name' => $permission, 'guard_name' => 'web']);
+                Permission::firstOrCreate(['name' => $permission, 'guard_name' => 'tenant']);
             }
             $registrar->forgetCachedPermissions();
 
-            Role::firstOrCreate(['name' => 'SuperAdmin', 'guard_name' => 'web']);
-            $admin = Role::firstOrCreate(['name' => 'Admin', 'guard_name' => 'web']);
-            $executive = Role::firstOrCreate(['name' => 'Executive', 'guard_name' => 'web']);
+            Role::firstOrCreate(['name' => 'SuperAdmin', 'guard_name' => 'tenant']);
+            $admin = Role::firstOrCreate(['name' => 'Admin', 'guard_name' => 'tenant']);
+            $executive = Role::firstOrCreate(['name' => 'Executive', 'guard_name' => 'tenant']);
 
             // Solo los roles recién creados reciben permisos predeterminados.
             if ($admin->wasRecentlyCreated) {

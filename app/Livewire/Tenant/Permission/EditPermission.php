@@ -28,7 +28,7 @@ class EditPermission extends Component
         Gate::authorize('viewAny', Permission::class);
 
         $permission = Permission::query()
-            ->where('guard_name', 'web')
+            ->where('guard_name', 'tenant')
             ->findOrFail($permissionId);
 
         Gate::authorize('update', $permission);
@@ -44,7 +44,7 @@ class EditPermission extends Component
         Gate::authorize('viewAny', Permission::class);
 
         $permission = Permission::query()
-            ->where('guard_name', 'web')
+            ->where('guard_name', 'tenant')
             ->findOrFail($this->permissionId);
 
         Gate::authorize('update', $permission);
@@ -70,7 +70,7 @@ class EditPermission extends Component
                     'name'
                 )
                     ->where(fn ($query) =>
-                        $query->where('guard_name', 'web')
+                        $query->where('guard_name', 'tenant')
                     )
                     ->ignore($this->permissionId),
             ],
@@ -82,7 +82,7 @@ class EditPermission extends Component
         try {
             DB::transaction(function () use ($validated): void {
                 $permission = Permission::query()
-                    ->where('guard_name', 'web')
+                    ->where('guard_name', 'tenant')
                     ->lockForUpdate()
                     ->findOrFail($this->permissionId);
 
@@ -153,7 +153,7 @@ class EditPermission extends Component
         try {
             $name = DB::transaction(function () use ($id): string {
                 $permission = Permission::query()
-                    ->where('guard_name', 'web')
+                    ->where('guard_name', 'tenant')
                     ->lockForUpdate()
                     ->findOrFail($id);
 

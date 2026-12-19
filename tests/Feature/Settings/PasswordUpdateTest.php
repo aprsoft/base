@@ -14,7 +14,7 @@ class PasswordUpdateTest extends TestCase
         $user = User::factory()->create();
 
         $response = $this
-            ->actingAs($user)
+            ->actingAs($user, 'tenant')
             ->from('/settings/profile')
             ->put('/settings/password', [
                 'current_password' => 'password',
@@ -34,7 +34,7 @@ class PasswordUpdateTest extends TestCase
         $user = User::factory()->create();
 
         $response = $this
-            ->actingAs($user)
+            ->actingAs($user, 'tenant')
             ->from('/settings/profile')
             ->put('/settings/password', [
                 'current_password' => 'wrong-password',

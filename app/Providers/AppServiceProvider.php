@@ -69,7 +69,7 @@ class AppServiceProvider extends ServiceProvider
             }
 
             // Acceso global para el resto de capacidades.
-            return $actor->hasRole('SuperAdmin', 'web') ? true : null;
+            return $actor->hasRole('SuperAdmin', 'tenant') ? true : null;
         });
     }
 }

@@ -135,8 +135,8 @@
                             Reactivar usuario
                         </button>
                     @elseif (
-                        (int) $user->id !== (int) auth('web')->id()
-                        && ! $user->hasRole('SuperAdmin', 'web')
+                        (int) $user->id !== (int) auth('tenant')->id()
+                        && ! $user->hasRole('SuperAdmin', 'tenant')
                     )
                         <button
                             type="button"

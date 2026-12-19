@@ -22,7 +22,7 @@ class RegistrationTest extends TestCase
             'password_confirmation' => 'password',
         ])->assertNotFound();
 
-        $this->assertGuest();
+        $this->assertGuest('tenant');
         $this->assertDatabaseMissing('users', ['email' => 'test@example.com']);
     }
 }

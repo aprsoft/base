@@ -7,8 +7,8 @@ use Spatie\Permission\Models\Role;
 test('dos tenants con IDs iguales no comparten usuarios ni permisos', function () {
     $first = $this->firstTenant;
     $a = User::factory()->create(['email' => 'a@example.test']);
-    $role = Role::create(['name' => 'Operador', 'guard_name' => 'web']);
-    $permission = Permission::create(['name' => 'only-a', 'guard_name' => 'web']);
+    $role = Role::create(['name' => 'Operador', 'guard_name' => 'tenant']);
+    $permission = Permission::create(['name' => 'only-a', 'guard_name' => 'tenant']);
     $role->givePermissionTo($permission);
     $a->assignRole($role);
     expect($a->hasPermissionTo('only-a'))->toBeTrue();
@@ -19,8 +19,8 @@ test('dos tenants con IDs iguales no comparten usuarios ni permisos', function (
     expect($b->id)->toBe($a->id);
     expect(User::where('email', 'a@example.test')->exists())->toBeFalse();
     expect(Permission::where('name', 'only-a')->exists())->toBeFalse();
-    Permission::create(['name' => 'only-a', 'guard_name' => 'web']);
-    $b->assignRole(Role::create(['name' => 'Operador', 'guard_name' => 'web']));
+    Permission::create(['name' => 'only-a', 'guard_name' => 'tenant']);
+    $b->assignRole(Role::create(['name' => 'Operador', 'guard_name' => 'tenant']));
     expect($b->hasPermissionTo('only-a'))->toBeFalse();
 
     tenancy()->end();

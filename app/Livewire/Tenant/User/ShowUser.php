@@ -28,8 +28,8 @@ class ShowUser extends Component
 
         return view('livewire.tenant.user.show-user', [
             'user' => $user,
-            'isSuperAdminTarget' => $user->hasRole('SuperAdmin', 'web'),
-            'roles' => $user->roles->where('guard_name', 'web')->sortBy('name'),
+            'isSuperAdminTarget' => $user->hasRole('SuperAdmin', 'tenant'),
+            'roles' => $user->roles->where('guard_name', 'tenant')->sortBy('name'),
         ]);
     }
 }

@@ -24,7 +24,7 @@ class UserController
         $data = $request->validate([
             'name' => 'required|string|max:150', 'email' => 'required|email|max:255|unique:central_users,email',
             'password' => ['required','confirmed',Password::min(12)],
-            'role' => ['required',Rule::in(['SuperAdmin','Operator'])],
+            'role' => ['required',Rule::in(['SuperAdmin','Admin'])],
         ]);
         $user = User::create(collect($data)->only(['name','email','password'])->all());
         $user->assignRole($data['role']);

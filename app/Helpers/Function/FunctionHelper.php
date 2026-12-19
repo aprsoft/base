@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\Helpers\Function;
 
-use Illuminate\Support\Facades\Auth;
-
 final class FunctionHelper
 {
     public static function routePrefix(): string
@@ -17,6 +15,6 @@ final class FunctionHelper
             return 'central';
         }
 
-        return Auth::getDefaultDriver() === 'customer' ? 'customer' : 'tenant';
+        return 'tenant';
     }
 }

@@ -33,7 +33,7 @@ class EditRole extends Component
     {
         Gate::authorize('viewAny', Role::class);
 
-        $query = Role::query()->where('guard_name', 'web');
+        $query = Role::query()->where('guard_name', 'tenant');
 
         if ($lock) {
             $query->lockForUpdate();
@@ -57,16 +57,16 @@ class EditRole extends Component
      */
     private function assignablePermissions(): Collection
     {
-        $actor = auth('web')->user();
+        $actor = auth('tenant')->user();
 
         abort_unless($actor, 403);
 
         $query = Permission::query()
-            ->where('guard_name', 'web');
+            ->where('guard_name', 'tenant');
 
-        if (! $actor->hasRole('SuperAdmin', 'web')) {
+        if (! $actor->hasRole('SuperAdmin', 'tenant')) {
             $names = $actor->getAllPermissions()
-                ->where('guard_name', 'web')
+                ->where('guard_name', 'tenant')
                 ->pluck('name')
                 ->all();
 
@@ -145,7 +145,7 @@ class EditRole extends Component
                 )
                     ->where(
                         fn ($query) => $query
-                            ->where('guard_name', 'web')
+                            ->where('guard_name', 'tenant')
                     )
                     ->ignore($this->roleId),
             ],
@@ -243,7 +243,7 @@ class EditRole extends Component
 
             // Obtener únicamente permisos del guard web.
             $permissions = Permission::query()
-                ->where('guard_name', 'web')
+                ->where('guard_name', 'tenant')
                 ->whereIn('id', $finalIds)
                 ->get();
 

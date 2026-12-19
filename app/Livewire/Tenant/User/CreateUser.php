@@ -30,23 +30,23 @@ class CreateUser extends Component
      */
     private function assignableRoles(): Collection
     {
-        $actor = auth('web')->user();
+        $actor = auth('tenant')->user();
 
         abort_unless($actor, 403);
 
         $roles = Role::query()
-            ->where('guard_name', 'web')
+            ->where('guard_name', 'tenant')
             ->orderBy('name')
             ->with('permissions')
             ->get();
 
-        if ($actor->hasRole('SuperAdmin', 'web')) {
+        if ($actor->hasRole('SuperAdmin', 'tenant')) {
             return $roles;
         }
 
         // Impedir conceder permisos que el actor no posee.
         $allowed = $actor->getAllPermissions()
-            ->where('guard_name', 'web')
+            ->where('guard_name', 'tenant')
             ->pluck('name')
             ->all();
 
@@ -264,7 +264,7 @@ class CreateUser extends Component
         */
 
         try {
-            $status = Password::sendResetLink([
+            $status = Password::broker('tenant_users')->sendResetLink([
                 'email' => $user->email,
             ]);
 

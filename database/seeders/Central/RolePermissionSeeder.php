@@ -3,6 +3,7 @@
 namespace Database\Seeders\Central;
 
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use Spatie\Permission\PermissionRegistrar;
@@ -11,90 +12,44 @@ class RolePermissionSeeder extends Seeder
 {
     public function run(): void
     {
-        app(PermissionRegistrar::class)
-            ->forgetCachedPermissions();
-
-        // Roles existentes.
-        Role::firstOrCreate([
-            'name' => 'SuperAdmin',
-            'guard_name' => 'web',
-        ]);
-
-        $admin = Role::firstOrCreate([
-            'name' => 'Admin',
-            'guard_name' => 'web',
-        ]);
-
-        /*
-         * Permisos actuales de usuarios.
-         * Se conserva su asignación al rol Admin.
-         */
-        
-
-        /*
-         * Nuevos permisos de Roles, Permisos y Perfil.
-         * Se registran, pero no se asignan
-         * automáticamente al rol Admin.
-         */
-        $permissions = [
-
-
-            // Users
-
-            'users.index',
-            'users.create',
-            'users.edit',
-            'users.destroy',
-            'users.suspend',
-            'users.restore',
-
-            // Roles
-            'roles.index',
-            'roles.create',
-            'roles.show',
-            'roles.edit',
-            'roles.destroy',
-
-            // permissions
-            'permissions.index',
-            'permissions.create',
-            'permissions.show',
-            'permissions.edit',
-            'permissions.destroy',
-
-            // profile
-            'profile.view',
-            'profile.update',
-            // 'profile.delete', // Autoeliminación deshabilitada en BASE.
-            'profile.changePassword',
-
-            // Registros de errores (no asignados por defecto a Admin)
-            'errors.index',
-            'errors.show',
-        ];
-
-       
-
-        // Crear únicamente los permisos que faltan.
-        foreach ($permissions as $Permission) {
-            Permission::firstOrCreate([
-                'name' => $Permission,
-                'guard_name' => 'web',
-            ]);
+        if (tenant() !== null) {
+            throw new \LogicException('RolePermissionSeeder central requiere el contexto central.');
         }
 
-        
+        $registrar = app(PermissionRegistrar::class);
+        $registrar->forgetCachedPermissions();
 
-        // Actualizar caché antes de asignar permisos.
-        app(PermissionRegistrar::class)
-            ->forgetCachedPermissions();
+        DB::transaction(function () use ($registrar): void {
+            $superAdmin = Role::firstOrCreate(['name' => 'SuperAdmin', 'guard_name' => 'central']);
+            $admin = Role::firstOrCreate(['name' => 'Admin', 'guard_name' => 'central']);
 
-        // Conservar permisos existentes de Admin.
-        foreach ($permissions as $permission) {    
-            $admin->givePermissionTo($permission);
-        }
+            // Capacidades utilizadas por las políticas centrales.
+            $permissions = [
+                'central.tenants.view',
+                'central.tenants.manage',
+                'central.tenants.destroy',
+                'central.users.manage',
+            ];
 
-        app(PermissionRegistrar::class)
-            ->forgetCachedPermissions();
+            $grantInitialView = $admin->wasRecentlyCreated;
+
+            foreach ($permissions as $name) {
+                $permission = Permission::firstOrCreate(['name' => $name, 'guard_name' => 'central']);
+                if ($name === 'central.tenants.view' && $permission->wasRecentlyCreated) {
+                    $grantInitialView = true;
+                }
+            }
+
+            $registrar->forgetCachedPermissions();
+            $superAdmin->givePermissionTo($permissions);
+
+            // En inicialización o transición, Admin consulta tenants.
+            // En ejecuciones posteriores se respetan sus asignaciones manuales.
+            if ($grantInitialView) {
+                $admin->givePermissionTo('central.tenants.view');
+            }
+        });
+
+        $registrar->forgetCachedPermissions();
     }
 }

@@ -21,13 +21,13 @@ class PermissionPolicy
 
     public function view(User $actor, Permission $permission): bool
     {
-        return $permission->guard_name === 'web'
+        return $permission->guard_name === 'tenant'
             && $this->allowed($actor, 'permissions.show');
     }
 
     public function update(User $actor, Permission $permission): bool
     {
-        return $permission->guard_name === 'web'
+        return $permission->guard_name === 'tenant'
             && ! $this->isSystemPermission($permission)
             && $this->allowed($actor, 'permissions.edit')
             && ! $this->isRelated($permission, 'roles');
@@ -35,7 +35,7 @@ class PermissionPolicy
 
     public function delete(User $actor, Permission $permission): bool
     {
-        return $permission->guard_name === 'web'
+        return $permission->guard_name === 'tenant'
             && ! $this->isSystemPermission($permission)
             && $this->allowed($actor, 'permissions.destroy')
             && ! $this->isRelated($permission, 'roles')
@@ -80,7 +80,7 @@ class PermissionPolicy
 
     private function allowed(User $actor, string $permission): bool
     {
-        return $actor->hasRole('SuperAdmin', 'web')
+        return $actor->hasRole('SuperAdmin', 'tenant')
             || $actor->can($permission);
     }
 }

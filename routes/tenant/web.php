@@ -29,7 +29,7 @@ Route::get('/', fn () => view('tenant.welcome'))->name('home');
 | Rutas autenticadas
 |--------------------------------------------------------------------------
 */
-Route::middleware('auth:web')->group(function () {
+Route::middleware('auth:tenant')->group(function () {
 
     // Dashboard
     Route::get('dashboard', DashboardController::class)->name('dashboard');

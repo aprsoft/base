@@ -24,7 +24,7 @@
                              icon="o-identification" />
                     <div class="flex items-center justify-between border-t border-base-300 pt-3">
                         <span class="text-xs font-medium text-base-content/60">Guard de autorización</span>
-                        <x-badge value="web" class="badge-neutral badge-soft" />
+                        <x-badge value="tenant" class="badge-neutral badge-soft" />
                     </div>
                 </div>
             </x-card>

@@ -31,7 +31,7 @@ class RegistrationController extends Controller
 
         event(new Registered(($user = User::create($validated))));
 
-        Auth::login($user);
+        Auth::guard('tenant')->login($user);
 
         return redirect(route('dashboard', absolute: false));
     }

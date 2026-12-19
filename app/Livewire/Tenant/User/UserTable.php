@@ -28,16 +28,16 @@ final class UserTable extends PowerGridComponent
     {
         Gate::authorize('viewAny', User::class);
 
-        $actor = auth('web')->user();
+        $actor = auth('tenant')->user();
 
         return User::withTrashed()
             ->where('id', '!=', 1)
             ->when(
-                ! $actor->hasRole('SuperAdmin', 'web'),
+                ! $actor->hasRole('SuperAdmin', 'tenant'),
                 fn (Builder $query) => $query->whereDoesntHave('roles',
                     fn (Builder $roles) => $roles
                         ->where('name', 'SuperAdmin')
-                        ->where('guard_name', 'web')
+                        ->where('guard_name', 'tenant')
                 )
             );
     }

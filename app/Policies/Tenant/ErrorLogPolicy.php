@@ -24,6 +24,6 @@ class ErrorLogPolicy
 
     private function allowed(User $actor, string $permission): bool
     {
-        return $actor->hasRole('SuperAdmin', 'web') || $actor->can($permission);
+        return $actor->hasRole('SuperAdmin', 'tenant') || $actor->can($permission);
     }
 }

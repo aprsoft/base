@@ -73,7 +73,7 @@ class UserPolicy
 
     private function mayManageTarget(User $actor, User $target, string $permission): bool
     {
-        if ($target->hasRole('SuperAdmin', 'web') && ! $actor->hasRole('SuperAdmin', 'web')) {
+        if ($target->hasRole('SuperAdmin', 'tenant') && ! $actor->hasRole('SuperAdmin', 'tenant')) {
             return false;
         }
 
@@ -82,7 +82,7 @@ class UserPolicy
 
     private function hasAccess(User $actor, string $permission): bool
     {
-        return $actor->hasRole('SuperAdmin', 'web') || $actor->can($permission);
+        return $actor->hasRole('SuperAdmin', 'tenant') || $actor->can($permission);
     }
 
     private function isPrimary(User $target): bool

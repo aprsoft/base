@@ -13,31 +13,31 @@ class VerificationController extends Controller
 {
     public function notice(Request $request): RedirectResponse|View
     {
-        return $request->user()->hasVerifiedEmail()
+        return $request->user('tenant')->hasVerifiedEmail()
                     ? redirect()->intended(route('dashboard', absolute: false))
                     : view('tenant.auth.verify-email');
     }
 
     public function store(Request $request): RedirectResponse
     {
-        if ($request->user()->hasVerifiedEmail()) {
+        if ($request->user('tenant')->hasVerifiedEmail()) {
             return redirect()->intended(route('dashboard', absolute: false));
         }
 
-        $request->user()->sendEmailVerificationNotification();
+        $request->user('tenant')->sendEmailVerificationNotification();
 
         return back()->with('status', 'verification-link-sent');
     }
 
     public function verify(EmailVerificationRequest $request): RedirectResponse
     {
-        if ($request->user()->hasVerifiedEmail()) {
+        if ($request->user('tenant')->hasVerifiedEmail()) {
             return redirect()->intended(route('dashboard', absolute: false).'?verified=1');
         }
 
-        if ($request->user()->markEmailAsVerified()) {
+        if ($request->user('tenant')->markEmailAsVerified()) {
             /** @var \Illuminate\Contracts\Auth\MustVerifyEmail $user */
-            $user = $request->user();
+            $user = $request->user('tenant');
 
             event(new Verified($user));
         }

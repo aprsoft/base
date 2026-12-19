@@ -16,7 +16,7 @@ class PasswordController extends Controller
     {
         Gate::authorize('profile.changePassword');
         return view('tenant.auth.settings.password', [
-            'user' => $request->user(),
+            'user' => $request->user('tenant'),
         ]);
     }
 
@@ -24,11 +24,11 @@ class PasswordController extends Controller
     {
         Gate::authorize('profile.changePassword');
         $validated = $request->validate([
-            'current_password' => ['required', 'current_password'],
+            'current_password' => ['required', 'current_password:tenant'],
             'password' => ['required', Rules\Password::defaults(), 'confirmed'],
         ]);
 
-        $request->user()->update([
+        $request->user('tenant')->update([
             'password' => Hash::make($validated['password']),
         ]);
 

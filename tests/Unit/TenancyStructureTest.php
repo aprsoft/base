@@ -47,7 +47,13 @@ test('una petición web de otro dominio sin tenancy se rechaza', function () {
 
 
 test('la reorganización conserva los modelos y los tipos polimórficos previos', function () {
-    expect(config('auth.providers.users.model'))->toBe(\App\Models\Tenant\User::class);
+    expect(config('auth.providers.tenant_users.model'))->toBe(\App\Models\Tenant\User::class);
+    expect(config('auth.defaults.guard'))->toBe('central');
+    expect(array_keys(config('auth.guards')))->toBe(['central', 'tenant']);
+    expect(config('auth.guards.central.provider'))->toBe('central_users');
+    expect(config('auth.guards.tenant.provider'))->toBe('tenant_users');
+    expect(config('auth.passwords.central_users.table'))->toBe('central_password_reset_tokens');
+    expect(config('auth.passwords.tenant_users.table'))->toBe('password_reset_tokens');
     expect(config('auth.providers.central_users.model'))->toBe(\App\Models\Central\User::class);
     expect((new \App\Models\Tenant\User)->getMorphClass())->toBe('App\\Models\\User');
     expect(\Illuminate\Database\Eloquent\Relations\Relation::getMorphedModel('App\\Models\\User'))->toBe(\App\Models\Tenant\User::class);

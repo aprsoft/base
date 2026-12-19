@@ -47,7 +47,7 @@ final class RoleTable extends PowerGridComponent
     {
         Gate::authorize('viewAny', Role::class);
 
-        return Role::query()->where('guard_name', 'web');
+        return Role::query()->where('guard_name', 'tenant');
     }
 
     public function relationSearch(): array

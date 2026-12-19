@@ -22,7 +22,7 @@ test('los catálogos se inicializan sin usuarios ni tarifas particulares y se pu
     expect(DB::table('services')->whereNotNull('valor')->count())->toBe(0);
     expect(DB::table('services')->where('id', 1)->value('estado_servicio'))->toBe('NO VIGENTE');
 
-    $admin = Role::findByName('Admin', 'web');
+    $admin = Role::findByName('Admin', 'tenant');
     expect($admin->hasPermissionTo('users.create'))->toBeTrue();
     expect($admin->hasPermissionTo('roles.create'))->toBeFalse();
     $admin->givePermissionTo('roles.create');
@@ -37,7 +37,7 @@ test('los catálogos se inicializan sin usuarios ni tarifas particulares y se pu
         expect(DB::table($table)->count())->toBe($count);
     }
     expect(DB::table('services')->where('id', 1)->value('valor'))->toBe(9876);
-    $admin = Role::findByName('Admin', 'web');
+    $admin = Role::findByName('Admin', 'tenant');
     expect($admin->hasPermissionTo('roles.create'))->toBeTrue();
     expect($admin->hasPermissionTo('users.create'))->toBeFalse();
 
@@ -48,7 +48,7 @@ test('los catálogos se inicializan sin usuarios ni tarifas particulares y se pu
     $this->seed(TenantDatabaseSeeder::class);
 
     expect(DB::table('services')->where('id', 1)->value('valor'))->toBeNull();
-    expect(Role::findByName('Admin', 'web')->hasPermissionTo('roles.create'))->toBeFalse();
+    expect(Role::findByName('Admin', 'tenant')->hasPermissionTo('roles.create'))->toBeFalse();
 });
 
 test('los seeders centrales no inicializan datos de tenant', function () {
@@ -59,5 +59,29 @@ test('los seeders centrales no inicializan datos de tenant', function () {
 
     expect(Role::where('guard_name', 'central')->count())->toBe(2);
     expect(\App\Models\Central\User::count())->toBe(0);
+
+    $superAdmin = Role::findByName('SuperAdmin', 'central');
+    foreach (['central.tenants.view', 'central.tenants.manage', 'central.tenants.destroy', 'central.users.manage'] as $permission) {
+        expect($superAdmin->hasPermissionTo($permission, 'central'))->toBeTrue();
+    }
+
+    $admin = Role::findByName('Admin', 'central');
+    expect($admin->hasPermissionTo('central.tenants.view', 'central'))->toBeTrue()
+        ->and($admin->hasPermissionTo('central.tenants.manage', 'central'))->toBeFalse()
+        ->and($admin->hasPermissionTo('central.tenants.destroy', 'central'))->toBeFalse()
+        ->and($admin->hasPermissionTo('central.users.manage', 'central'))->toBeFalse();
+
+    // Comprobar también las políticas, no solo los registros de Spatie.
+    $adminUser = \App\Models\Central\User::factory()->create()->assignRole('Admin');
+    $gate = \Illuminate\Support\Facades\Gate::forUser($adminUser);
+    expect($gate->allows('viewAny', \App\Models\Central\Tenant::class))->toBeTrue()
+        ->and($gate->allows('manage', \App\Models\Central\Tenant::class))->toBeFalse()
+        ->and($gate->allows('forceDelete', \App\Models\Central\Tenant::class))->toBeFalse()
+        ->and($gate->allows('manage', \App\Models\Central\User::class))->toBeFalse();
+
+    // Un seeder repetido no restituye los permisos revocados manualmente.
+    $admin->revokePermissionTo('central.tenants.view');
+    $this->seed(DatabaseSeeder::class);
+    expect(Role::findByName('Admin', 'central')->hasPermissionTo('central.tenants.view', 'central'))->toBeFalse();
     expect(fn () => $this->seed(TenantDatabaseSeeder::class))->toThrow(LogicException::class);
 });

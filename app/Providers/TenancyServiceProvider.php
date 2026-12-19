@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Models\Central\Tenant;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Stancl\JobPipeline\JobPipeline;
@@ -77,7 +79,7 @@ class TenancyServiceProvider extends ServiceProvider
                 function (Events\TenancyBootstrapped $event): void {
                     config(['permission.cache.key' => 'spatie.permission.cache.tenant.'.tenant('id')]);
                     app(\Spatie\Permission\PermissionRegistrar::class)->initializeCache();
-                    \Illuminate\Support\Facades\Auth::forgetGuards();
+                    $this->switchAuthenticationContext('tenant', 'tenant_users');
                 },
             ],
             Events\RevertingToCentralContext::class => [],
@@ -85,7 +87,7 @@ class TenancyServiceProvider extends ServiceProvider
                 function (): void {
                     config(['permission.cache.key' => 'spatie.permission.cache']);
                     app(\Spatie\Permission\PermissionRegistrar::class)->initializeCache();
-                    \Illuminate\Support\Facades\Auth::forgetGuards();
+                    $this->switchAuthenticationContext('central', 'central_users');
                 },
             ],
 
@@ -107,7 +109,7 @@ class TenancyServiceProvider extends ServiceProvider
     public function boot()
     {
         $this->bootEvents();
-        // $this->mapRoutes();
+        $this->mapRoutes();
 
         // Suspender un tenant no elimina sus datos. La BD se elimina solo con forceDelete().
         Tenant::forceDeleting(function (Tenant $tenant): void {
@@ -116,13 +118,26 @@ class TenancyServiceProvider extends ServiceProvider
 
         // Livewire 4 mantiene su ruta con hash; ningún endpoint interactivo es central.
         $tenantMiddleware = ['web', Middleware\InitializeTenancyByDomain::class,
-            Middleware\PreventAccessFromCentralDomains::class, Middleware\ScopeSessions::class, 'auth:web'];
+            Middleware\PreventAccessFromCentralDomains::class, Middleware\ScopeSessions::class, 'auth:tenant'];
 
         \Livewire\Livewire::setUpdateRoute(fn ($handle, $path) => Route::post($path, $handle)->middleware($tenantMiddleware));
         \Livewire\Features\SupportFileUploads\FilePreviewController::$middleware = $tenantMiddleware;
         config(['livewire.temporary_file_upload.middleware' => array_merge($tenantMiddleware, ['throttle:60,1'])]);
 
         $this->makeTenancyMiddlewareHighestPriority();
+    }
+
+    private function switchAuthenticationContext(string $guard, string $broker): void
+    {
+        Auth::forgetGuards();
+        app()->forgetInstance('auth.driver');
+        Auth::shouldUse($guard);
+        config(['auth.defaults.passwords' => $broker]);
+
+        // Los brokers conservan su repositorio de tokens y la conexión resuelta.
+        // Descartarlos al cambiar de BD evita reutilizar una conexión de otro tenant.
+        app()->forgetInstance('auth.password');
+        Password::clearResolvedInstance('auth.password');
     }
 
     protected function bootEvents()

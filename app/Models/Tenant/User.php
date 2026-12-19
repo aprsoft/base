@@ -19,7 +19,7 @@ class User extends Authenticatable
     use HasFactory, Notifiable, SoftDeletes;
     use HasRoles;
 
-    protected $guard_name = 'web';
+    protected $guard_name = 'tenant';
 
     /**
      * The attributes that are mass assignable.

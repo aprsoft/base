@@ -35,10 +35,10 @@ class PermissionController
     public function show(string $id)
     {
         $permission = Permission::query()
-            ->where('guard_name', 'web')
+            ->where('guard_name', 'tenant')
             ->with([
                 'roles' => fn ($query) => $query
-                    ->where('guard_name', 'web')
+                    ->where('guard_name', 'tenant')
                     ->orderBy('name'),
             ])
             ->findOrFail($id);
@@ -54,7 +54,7 @@ class PermissionController
     public function edit(string $id)
     {
         $permission = Permission::query()
-            ->where('guard_name', 'web')
+            ->where('guard_name', 'tenant')
             ->findOrFail($id);
 
         Gate::authorize('update', $permission);

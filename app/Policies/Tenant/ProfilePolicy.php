@@ -22,7 +22,7 @@ class ProfilePolicy
     {
         // Ningún SuperAdmin puede eliminar su propia cuenta.
         return (int) $actor->getKey() !== 1
-            && ! $actor->hasRole('SuperAdmin', 'web');
+            && ! $actor->hasRole('SuperAdmin', 'tenant');
     }
     */
 

@@ -37,7 +37,7 @@ class EditUser extends Component
         $this->name = $user->name;
         $this->email = $user->email;
         $this->roleIds = $user->roles
-            ->where('guard_name', 'web')
+            ->where('guard_name', 'tenant')
             ->pluck('id')
             ->map(fn ($id) => (int) $id)
             ->values()
@@ -54,7 +54,7 @@ class EditUser extends Component
             'email' => $validated['email'],
         ]);
 
-        $isSuperAdminTarget = $user->hasRole('SuperAdmin', 'web');
+        $isSuperAdminTarget = $user->hasRole('SuperAdmin', 'tenant');
 
         if (
             ! $user->isDirty()
@@ -98,7 +98,7 @@ class EditUser extends Component
                 // Reautorizar dentro de la transacción con el registro bloqueado.
                 Gate::authorize('update', $user);
 
-                $isSuperAdminTarget = $user->hasRole('SuperAdmin', 'web');
+                $isSuperAdminTarget = $user->hasRole('SuperAdmin', 'tenant');
 
                 if (! $isSuperAdminTarget) {
                     $roles = $this->assignableRoles()->whereIn('id', $requestedIds);
@@ -221,7 +221,7 @@ class EditUser extends Component
      */
     private function changeSuspension(bool $restore): void
     {
-        $actor = auth('web')->user();
+        $actor = auth('tenant')->user();
         abort_unless($actor instanceof User, 403);
 
         try {
@@ -304,7 +304,7 @@ class EditUser extends Component
     public function confirmRemoveRole(int $roleId): void
     {
         $user = $this->editableUser();
-        abort_if($user->hasRole('SuperAdmin', 'web'), 403);
+        abort_if($user->hasRole('SuperAdmin', 'tenant'), 403);
 
         $role = $this->assignableRoles()->firstWhere('id', $roleId);
 
@@ -328,7 +328,7 @@ class EditUser extends Component
     public function removeRole(int $id): void
     {
         $user = $this->editableUser();
-        abort_if($user->hasRole('SuperAdmin', 'web'), 403);
+        abort_if($user->hasRole('SuperAdmin', 'tenant'), 403);
 
         if (! $this->assignableRoles()->contains('id', $id)) {
             return;
@@ -348,7 +348,7 @@ class EditUser extends Component
     private function sendResetLink(User $user): ?string
     {
         try {
-            return Password::sendResetLink(['email' => $user->email]);
+            return Password::broker('tenant_users')->sendResetLink(['email' => $user->email]);
         } catch (Throwable $exception) {
             report($exception);
             return null;
@@ -384,21 +384,21 @@ class EditUser extends Component
 
     private function assignableRoles(): Collection
     {
-        $actor = auth('web')->user();
+        $actor = auth('tenant')->user();
         abort_unless($actor instanceof User, 403);
 
         $roles = Role::query()
-            ->where('guard_name', 'web')
+            ->where('guard_name', 'tenant')
             ->orderBy('name')
             ->with('permissions')
             ->get();
 
-        if ($actor->hasRole('SuperAdmin', 'web')) {
+        if ($actor->hasRole('SuperAdmin', 'tenant')) {
             return $roles;
         }
 
         $allowed = $actor->getAllPermissions()
-            ->where('guard_name', 'web')
+            ->where('guard_name', 'tenant')
             ->pluck('name')
             ->all();
 
@@ -415,7 +415,7 @@ class EditUser extends Component
         $this->name = trim($this->name);
         $this->email = Str::lower(trim($this->email));
 
-        $isSuperAdminTarget = $user->hasRole('SuperAdmin', 'web');
+        $isSuperAdminTarget = $user->hasRole('SuperAdmin', 'tenant');
 
         $rules = [
             'name' => ['required', 'string', 'max:255'],
@@ -453,7 +453,7 @@ class EditUser extends Component
         if ($isSuperAdminTarget) {
             // Conservar roles existentes de cuentas SuperAdmin.
             $validated['roleIds'] = $user->roles
-                ->where('guard_name', 'web')
+                ->where('guard_name', 'tenant')
                 ->pluck('id')
                 ->map(fn ($id) => (int) $id)
                 ->all();
@@ -473,7 +473,7 @@ class EditUser extends Component
 
         $superAdminRole = Role::query()
             ->where('name', 'SuperAdmin')
-            ->where('guard_name', 'web')
+            ->where('guard_name', 'tenant')
             ->first();
 
         if (
@@ -493,7 +493,7 @@ class EditUser extends Component
     private function rolesChanged(User $user, array $requestedIds): bool
     {
         $current = $user->roles
-            ->where('guard_name', 'web')
+            ->where('guard_name', 'tenant')
             ->pluck('id')
             ->map(fn ($id) => (int) $id)
             ->sort()
@@ -510,7 +510,7 @@ class EditUser extends Component
     {
         $user = $this->manageableUser();
         $canUpdate = Gate::allows('update', $user);
-        $isSuperAdminTarget = $user->hasRole('SuperAdmin', 'web');
+        $isSuperAdminTarget = $user->hasRole('SuperAdmin', 'tenant');
 
         $roles = ($canUpdate && ! $isSuperAdminTarget)
             ? $this->assignableRoles()

@@ -36,7 +36,7 @@ final class PermissionTable extends PowerGridComponent
         Gate::authorize('viewAny', Permission::class);
 
         return Permission::query()
-            ->where('guard_name', 'web')
+            ->where('guard_name', 'tenant')
             ->withExists('roles');
     }
 

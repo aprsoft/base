@@ -33,7 +33,7 @@ final class UserProfilePdf implements PdfDocument
 
         return [
             'user' => $user,
-            'roles' => $user->roles->where('guard_name', 'web')->sortBy('name'),
+            'roles' => $user->roles->where('guard_name', 'tenant')->sortBy('name'),
         ];
     }
 

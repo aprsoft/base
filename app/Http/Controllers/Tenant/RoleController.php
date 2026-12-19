@@ -30,10 +30,10 @@ class RoleController
     public function show(string $id)
     {
         $role = Role::query()
-            ->where('guard_name', 'web')
+            ->where('guard_name', 'tenant')
             ->with([
                 'permissions' => fn ($query) => $query
-                    ->where('guard_name', 'web')
+                    ->where('guard_name', 'tenant')
                     ->orderBy('name'),
             ])
             ->findOrFail($id);
@@ -49,7 +49,7 @@ class RoleController
     public function edit(string $id)
     {
         $role = Role::query()
-            ->where('guard_name', 'web')
+            ->where('guard_name', 'tenant')
             ->findOrFail($id);
 
         Gate::authorize('update', $role);

@@ -21,14 +21,14 @@ class CreateRole extends Component
 
     private function assignablePermissions()
     {
-        $actor = auth('web')->user();
+        $actor = auth('tenant')->user();
         abort_unless($actor, 403);
 
-        $query = Permission::query()->where('guard_name', 'web');
+        $query = Permission::query()->where('guard_name', 'tenant');
 
-        if (! $actor->hasRole('SuperAdmin', 'web')) {
+        if (! $actor->hasRole('SuperAdmin', 'tenant')) {
             $query->whereIn('name', $actor->getAllPermissions()
-                ->where('guard_name', 'web')->pluck('name')->all());
+                ->where('guard_name', 'tenant')->pluck('name')->all());
         }
 
         return $query->orderBy('name')->get();
@@ -54,7 +54,7 @@ class CreateRole extends Component
                     }
                 },
                 Rule::unique(config('permission.table_names.roles'), 'name')
-                    ->where(fn ($query) => $query->where('guard_name', 'web')),
+                    ->where(fn ($query) => $query->where('guard_name', 'tenant')),
             ],
             'permissionIds' => ['required', 'array', 'min:1'],
             'permissionIds.*' => [
@@ -86,7 +86,7 @@ class CreateRole extends Component
 
             $role = Role::create([
                 'name' => $validated['role'],
-                'guard_name' => 'web',
+                'guard_name' => 'tenant',
             ]);
 
             $role->syncPermissions($permissions);

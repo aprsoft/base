@@ -179,7 +179,7 @@ class MenuHelper
 
     public static function getMenuGroups(): array
     {
-        $user = auth('web')->user();
+        $user = auth('tenant')->user();
 
         if (!$user) {
             return [];

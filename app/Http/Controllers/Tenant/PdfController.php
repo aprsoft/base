@@ -13,7 +13,7 @@ final class PdfController extends Controller
 {
     public function show(string $type, int $record, PdfGenerator $pdfs)
     {
-        $actor = Auth::guard('web')->user();
+        $actor = Auth::guard('tenant')->user();
         abort_unless($actor, 403);
 
         $pdf = $pdfs->make($type, $record, $actor, 'view');
@@ -23,7 +23,7 @@ final class PdfController extends Controller
 
     public function download(string $type, int $record, PdfGenerator $pdfs)
     {
-        $actor = Auth::guard('web')->user();
+        $actor = Auth::guard('tenant')->user();
         abort_unless($actor, 403);
 
         return $pdfs->make($type, $record, $actor, 'download')->download();

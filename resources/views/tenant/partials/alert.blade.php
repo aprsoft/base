@@ -3,8 +3,8 @@
     $alertTypes = ['success', 'error', 'warning', 'info'];
 
     // Canal de notificaciones existente.
-    $realtimeChannel = auth('web')->check()
-        ? 'users.' . auth('web')->id()
+    $realtimeChannel = auth('tenant')->check()
+        ? 'users.' . auth('tenant')->id()
         : null;
 @endphp
 

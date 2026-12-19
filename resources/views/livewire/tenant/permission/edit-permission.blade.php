@@ -44,7 +44,7 @@
                         </span>
 
                         <x-badge
-                            value="web"
+                            value="tenant"
                             class="badge-neutral badge-soft"
                         />
                     </div>

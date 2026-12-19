@@ -17,7 +17,7 @@ beforeEach(function (): void {
     $this->superAdmin = User::factory()->create();
     $this->superAdmin->assignRole(Role::firstOrCreate([
         'name' => 'SuperAdmin',
-        'guard_name' => 'web',
+        'guard_name' => 'tenant',
     ]));
 });
 
@@ -29,18 +29,18 @@ it('redirige a invitados antes de entrar a usuarios', function (): void {
 it('niega el modulo usuarios a una cuenta sin autorizacion', function (): void {
     $actor = User::factory()->create();
 
-    $this->actingAs($actor)->get(route('users.index'))->assertForbidden();
-    $this->actingAs($actor)->get(route('users.create'))->assertForbidden();
+    $this->actingAs($actor, 'tenant')->get(route('users.index'))->assertForbidden();
+    $this->actingAs($actor, 'tenant')->get(route('users.create'))->assertForbidden();
 });
 
 it('permite abrir el formulario de usuarios a SuperAdmin', function (): void {
-    Livewire::actingAs($this->superAdmin)
+    Livewire::actingAs($this->superAdmin, 'tenant')
         ->test(CreateUser::class)
         ->assertStatus(200);
 });
 
 it('valida los datos obligatorios antes de crear un usuario', function (): void {
-    Livewire::actingAs($this->superAdmin)
+    Livewire::actingAs($this->superAdmin, 'tenant')
         ->test(CreateUser::class)
         ->call('confirmSave')
         ->assertHasErrors(['name', 'email', 'roleIds']);
@@ -49,25 +49,27 @@ it('valida los datos obligatorios antes de crear un usuario', function (): void 
 it('impide registrar otro usuario con correo duplicado', function (): void {
     $existing = User::factory()->create();
 
-    Livewire::actingAs($this->superAdmin)
+    Livewire::actingAs($this->superAdmin, 'tenant')
         ->test(CreateUser::class)
         ->set('name', 'Nuevo usuario')
         ->set('email', $existing->email)
         ->set('roleIds', [Role::create([
             'name' => 'Operador',
-            'guard_name' => 'web',
+            'guard_name' => 'tenant',
         ])->id])
         ->call('confirmSave')
         ->assertHasErrors(['email' => 'unique']);
 });
 
 it('crea un usuario con rol autorizado y solicita el enlace de acceso', function (): void {
-    $role = Role::create(['name' => 'Operador', 'guard_name' => 'web']);
-    Password::shouldReceive('sendResetLink')
+    $role = Role::create(['name' => 'Operador', 'guard_name' => 'tenant']);
+    $broker = \Mockery::mock(\Illuminate\Contracts\Auth\PasswordBroker::class);
+    Password::shouldReceive('broker')->with('tenant_users')->once()->andReturn($broker);
+    $broker->shouldReceive('sendResetLink')
         ->once()
         ->andReturn(Password::RESET_LINK_SENT);
 
-    Livewire::actingAs($this->superAdmin)
+    Livewire::actingAs($this->superAdmin, 'tenant')
         ->test(CreateUser::class)
         ->set('name', 'Nuevo operador')
         ->set('email', 'nuevo.operador@example.com')
@@ -79,26 +81,26 @@ it('crea un usuario con rol autorizado y solicita el enlace de acceso', function
     $created = User::where('email', 'nuevo.operador@example.com')->firstOrFail();
 
     expect($created->name)->toBe('Nuevo operador')
-        ->and($created->hasRole('Operador', 'web'))->toBeTrue();
+        ->and($created->hasRole('Operador', 'tenant'))->toBeTrue();
 });
 
 it('no permite crear usuarios con un rol que otorgue permisos ajenos', function (): void {
     $actor = User::factory()->create();
     $actor->givePermissionTo(Permission::create([
         'name' => 'users.create',
-        'guard_name' => 'web',
+        'guard_name' => 'tenant',
     ]));
 
     $privilegedRole = Role::create([
         'name' => 'Finanzas',
-        'guard_name' => 'web',
+        'guard_name' => 'tenant',
     ]);
     $privilegedRole->givePermissionTo(Permission::create([
         'name' => 'facturas.destroy',
-        'guard_name' => 'web',
+        'guard_name' => 'tenant',
     ]));
 
-    Livewire::actingAs($actor)
+    Livewire::actingAs($actor, 'tenant')
         ->test(CreateUser::class)
         ->assertViewHas('roles', fn ($roles): bool =>
             ! $roles->contains('id', $privilegedRole->id)
@@ -113,7 +115,7 @@ it('no permite crear usuarios con un rol que otorgue permisos ajenos', function 
 });
 
 it('impide editar o suspender la propia cuenta', function (): void {
-    Livewire::actingAs($this->superAdmin)
+    Livewire::actingAs($this->superAdmin, 'tenant')
         ->test(EditUser::class, ['user' => $this->superAdmin])
         ->assertForbidden();
 });
@@ -132,14 +134,14 @@ it('protege la cuenta principal de identificador uno', function (): void {
 it('suspende y restaura un usuario mediante borrado logico', function (): void {
     $target = User::factory()->create();
 
-    Livewire::actingAs($this->superAdmin)
+    Livewire::actingAs($this->superAdmin, 'tenant')
         ->test(EditUser::class, ['user' => $target])
         ->call('suspend', (int) $target->id)
         ->assertRedirectToRoute('users.index');
 
     expect(User::withTrashed()->findOrFail($target->id)->trashed())->toBeTrue();
 
-    Livewire::actingAs($this->superAdmin)
+    Livewire::actingAs($this->superAdmin, 'tenant')
         ->test(EditUser::class, [
             'user' => User::withTrashed()->findOrFail($target->id),
         ])
@@ -153,7 +155,7 @@ it('rechaza el identificador equivocado al suspender usuarios', function (): voi
     $target = User::factory()->create();
     $other = User::factory()->create();
 
-    Livewire::actingAs($this->superAdmin)
+    Livewire::actingAs($this->superAdmin, 'tenant')
         ->test(EditUser::class, ['user' => $target])
         ->call('suspend', (int) $other->id)
         ->assertForbidden();
@@ -172,22 +174,22 @@ it('impide el borrado fisico de usuarios mediante la politica', function (): voi
 it('resuelve las paginas de crear editar y mostrar con los componentes renombrados', function (): void {
     $target = User::factory()->create();
 
-    $this->actingAs($this->superAdmin)
+    $this->actingAs($this->superAdmin, 'tenant')
         ->get(route('users.create'))
         ->assertOk()
         ->assertSee('Nuevo usuario');
 
-    $this->actingAs($this->superAdmin)
+    $this->actingAs($this->superAdmin, 'tenant')
         ->get(route('users.edit', ['user' => $target->id]))
         ->assertOk()
         ->assertSee('Editar usuario');
 
-    $this->actingAs($this->superAdmin)
+    $this->actingAs($this->superAdmin, 'tenant')
         ->get(route('users.show', ['user' => $target->id]))
         ->assertOk()
         ->assertSee('Perfil del usuario');
 
-    Livewire::actingAs($this->superAdmin)
+    Livewire::actingAs($this->superAdmin, 'tenant')
         ->test(ShowUser::class, ['user' => $target])
         ->assertStatus(200);
 });

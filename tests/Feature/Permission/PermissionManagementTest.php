@@ -15,70 +15,70 @@ beforeEach(function (): void {
     $this->superAdmin = User::factory()->create();
     $this->superAdmin->assignRole(Role::firstOrCreate([
         'name' => 'SuperAdmin',
-        'guard_name' => 'web',
+        'guard_name' => 'tenant',
     ]));
 });
 
 it('deniega el acceso a permisos sin autorizacion', function (): void {
     $actor = User::factory()->create();
 
-    $this->actingAs($actor)->get(route('permissions.index'))->assertForbidden();
-    $this->actingAs($actor)->get(route('permissions.create'))->assertForbidden();
+    $this->actingAs($actor, 'tenant')->get(route('permissions.index'))->assertForbidden();
+    $this->actingAs($actor, 'tenant')->get(route('permissions.create'))->assertForbidden();
 });
 
 it('valida nombre obligatorio antes de crear permisos', function (): void {
-    Livewire::actingAs($this->superAdmin)
+    Livewire::actingAs($this->superAdmin, 'tenant')
         ->test(CreatePermission::class)
         ->call('save')
         ->assertHasErrors(['permission' => 'required']);
 });
 
 it('crea permisos nuevos en guard web sin asignarlos automaticamente', function (): void {
-    Livewire::actingAs($this->superAdmin)
+    Livewire::actingAs($this->superAdmin, 'tenant')
         ->test(CreatePermission::class)
         ->set('permission', 'inventario.index')
         ->call('save')
         ->assertHasNoErrors()
         ->assertRedirectToRoute('permissions.index');
 
-    $permission = Permission::findByName('inventario.index', 'web');
+    $permission = Permission::findByName('inventario.index', 'tenant');
 
-    expect($permission->guard_name)->toBe('web')
+    expect($permission->guard_name)->toBe('tenant')
         ->and($permission->roles()->count())->toBe(0)
         ->and($permission->users()->count())->toBe(0);
 });
 
 it('rechaza permisos duplicados dentro del mismo guard', function (): void {
-    Permission::create(['name' => 'inventario.index', 'guard_name' => 'web']);
+    Permission::create(['name' => 'inventario.index', 'guard_name' => 'tenant']);
 
-    Livewire::actingAs($this->superAdmin)
+    Livewire::actingAs($this->superAdmin, 'tenant')
         ->test(CreatePermission::class)
         ->set('permission', 'inventario.index')
         ->call('save')
         ->assertHasErrors(['permission' => 'unique']);
 
     expect(Permission::where('name', 'inventario.index')
-        ->where('guard_name', 'web')->count())->toBe(1);
+        ->where('guard_name', 'tenant')->count())->toBe(1);
 });
 
 it('recorta espacios en el nombre de permisos al crearlos', function (): void {
-    Livewire::actingAs($this->superAdmin)
+    Livewire::actingAs($this->superAdmin, 'tenant')
         ->test(CreatePermission::class)
         ->set('permission', '  inventario.create  ')
         ->call('save')
         ->assertHasNoErrors();
 
     expect(Permission::where('name', 'inventario.create')
-        ->where('guard_name', 'web')->exists())->toBeTrue();
+        ->where('guard_name', 'tenant')->exists())->toBeTrue();
 });
 
 it('edita un permiso sin relaciones con roles', function (): void {
     $permission = Permission::create([
         'name' => 'inventario.index',
-        'guard_name' => 'web',
+        'guard_name' => 'tenant',
     ]);
 
-    Livewire::actingAs($this->superAdmin)
+    Livewire::actingAs($this->superAdmin, 'tenant')
         ->test(EditPermission::class, ['permissionId' => (int) $permission->id])
         ->set('permission', 'inventario.listar')
         ->call('update')
@@ -91,10 +91,10 @@ it('edita un permiso sin relaciones con roles', function (): void {
 it('bloquea la edicion de permisos reservados del sistema', function (): void {
     $permission = Permission::create([
         'name' => 'users.create',
-        'guard_name' => 'web',
+        'guard_name' => 'tenant',
     ]);
 
-    Livewire::actingAs($this->superAdmin)
+    Livewire::actingAs($this->superAdmin, 'tenant')
         ->test(EditPermission::class, ['permissionId' => (int) $permission->id])
         ->assertForbidden();
 });
@@ -102,12 +102,12 @@ it('bloquea la edicion de permisos reservados del sistema', function (): void {
 it('impide modificar permisos asociados a roles', function (): void {
     $permission = Permission::create([
         'name' => 'inventario.index',
-        'guard_name' => 'web',
+        'guard_name' => 'tenant',
     ]);
-    $role = Role::create(['name' => 'Operador', 'guard_name' => 'web']);
+    $role = Role::create(['name' => 'Operador', 'guard_name' => 'tenant']);
     $role->givePermissionTo($permission);
 
-    Livewire::actingAs($this->superAdmin)
+    Livewire::actingAs($this->superAdmin, 'tenant')
         ->test(EditPermission::class, ['permissionId' => (int) $permission->id])
         ->assertForbidden();
 });
@@ -115,12 +115,12 @@ it('impide modificar permisos asociados a roles', function (): void {
 it('no permite eliminar permisos asociados directamente a usuarios', function (): void {
     $permission = Permission::create([
         'name' => 'inventario.index',
-        'guard_name' => 'web',
+        'guard_name' => 'tenant',
     ]);
     $user = User::factory()->create();
     $user->givePermissionTo($permission);
 
-    Livewire::actingAs($this->superAdmin)
+    Livewire::actingAs($this->superAdmin, 'tenant')
         ->test(EditPermission::class, ['permissionId' => (int) $permission->id])
         ->call('confirmDelete')
         ->assertForbidden();
@@ -131,10 +131,10 @@ it('no permite eliminar permisos asociados directamente a usuarios', function ()
 it('elimina un permiso sin relaciones despues de confirmar', function (): void {
     $permission = Permission::create([
         'name' => 'inventario.index',
-        'guard_name' => 'web',
+        'guard_name' => 'tenant',
     ]);
 
-    Livewire::actingAs($this->superAdmin)
+    Livewire::actingAs($this->superAdmin, 'tenant')
         ->test(EditPermission::class, ['permissionId' => (int) $permission->id])
         ->call('confirmDelete')
         ->assertDispatched('open-confirm-modal')
@@ -147,10 +147,10 @@ it('elimina un permiso sin relaciones despues de confirmar', function (): void {
 it('impide borrar permisos sin una confirmacion previa', function (): void {
     $permission = Permission::create([
         'name' => 'inventario.index',
-        'guard_name' => 'web',
+        'guard_name' => 'tenant',
     ]);
 
-    Livewire::actingAs($this->superAdmin)
+    Livewire::actingAs($this->superAdmin, 'tenant')
         ->test(EditPermission::class, ['permissionId' => (int) $permission->id])
         ->call('delete', (int) $permission->id)
         ->assertForbidden();
@@ -164,7 +164,7 @@ it('rechaza usar un permiso de otro guard en el editor web', function (): void {
         'guard_name' => 'api',
     ]);
 
-    Livewire::actingAs($this->superAdmin)
+    Livewire::actingAs($this->superAdmin, 'tenant')
         ->test(EditPermission::class, ['permissionId' => (int) $permission->id])
         ->assertNotFound();
 });
@@ -172,7 +172,7 @@ it('rechaza usar un permiso de otro guard en el editor web', function (): void {
 it('mantiene prohibida la eliminacion forzada de permisos', function (): void {
     $permission = Permission::create([
         'name' => 'inventario.index',
-        'guard_name' => 'web',
+        'guard_name' => 'tenant',
     ]);
 
     expect(Gate::forUser($this->superAdmin)->allows('forceDelete', $permission))->toBeFalse();

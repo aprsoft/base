@@ -3,7 +3,7 @@
 La rama dev adopta multi-base por dominio. Central conserva los nombres históricos
 de migraciones de usuarios, permisos y errores por compatibilidad con instalaciones
 anteriores. El modelo central usa central_users y el guard central; el modelo
-existente App\\Models\\Tenant\\User usa web y la conexión tenant. Las tablas históricas
+existente App\\Models\\Tenant\\User usa tenant y la conexión tenant. Las tablas históricas
 de negocio ya presentes en una BD central no se borran ni se transfieren
 automáticamente. Antes de actualizar una instalación con datos, respaldar y
 planificar una importación verificada a un tenant. No usar migrate:fresh ni
@@ -28,13 +28,36 @@ Ingresar en /central/login. Crear un tenant inicial desde el panel. El dominio
 se publica después del aprovisionamiento y creación del administrador local.
 Las migraciones tenant se ejecutan mediante el pipeline de Tenancy.
 
-Los seeders de empresas, usuarios de demostración y tarifas no se ejecutan
+Los seeders de empresas, usuarios centrales de demostración y tarifas no se ejecutan
 automáticamente. Registrar los datos reales, catálogos restantes y credenciales
 OpenFactura por tenant antes de operar DTE. No compartir credenciales ni ejecutar
 pruebas de emisión real sin autorización. Si falla el aprovisionamiento, puede
 quedar un registro o BD parcial sin dominio; inspeccionar y respaldar antes de
 reintentar o eliminar. Suspender conserva la BD; eliminar definitivamente desde
 central requiere tenant suspendido y confirmar su ID (destructivo).
+
+## Transición de guards en instalaciones existentes
+
+Los guards activos son `central` y `tenant`. El middleware `web` se conserva;
+`web` y `customer` no son guards activos. La recuperación usa `central_password_reset_tokens`
+para central y `password_reset_tokens` en cada base tenant. Tenancy selecciona el
+contexto de autenticación y descarta guards y brokers resueltos previamente.
+
+No ejecutar las migraciones sobre una instalación en uso sin respaldo y ventana
+de mantenimiento. Las migraciones nuevas cambian solamente las etiquetas
+`guard_name` de `web` a `central` o `tenant` en las bases respectivas, conservando
+IDs y tablas de relaciones. Una colisión del mismo nombre en los dos guards
+detiene la migración; no se fusionan ni eliminan roles o permisos. Revisar las
+asignaciones históricas antes de cualquier reconciliación. Las sesiones previas
+requieren iniciar sesión nuevamente por el cambio de nombre del guard; solicitar
+un nuevo enlace de recuperación central si había tokens anteriores.
+
+Después de comprobar las bases y aplicar las nuevas migraciones centrales y de
+tenants, ejecutar únicamente el seeder central de roles y permisos para registrar
+las capacidades utilizadas por las políticas centrales. El rol `SuperAdmin` recibe
+las cuatro capacidades centrales vigentes y `Admin` recibe inicialmente solo
+`central.tenants.view`. Los permisos personalizados ya existentes no se eliminan
+ni se revierten las asignaciones de Admin al repetir el seeder. No utilizar `migrate:fresh`.
 
 ## Pruebas
 

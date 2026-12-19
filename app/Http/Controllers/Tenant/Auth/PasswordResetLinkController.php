@@ -21,7 +21,7 @@ class PasswordResetLinkController extends Controller
             'email' => ['required', 'email'],
         ]);
 
-        Password::sendResetLink($request->only('email'));
+        Password::broker('tenant_users')->sendResetLink($request->only('email'));
 
         return back()->with('status', __('A reset link will be sent if the account exists.'));
     }

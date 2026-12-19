@@ -9,13 +9,13 @@ return [
     |
     | Esta opción define el "guard" de autenticación y el "broker" de
     | restablecimiento de contraseñas predeterminados para la aplicación.
-    | Puedes cambiar estos valores según sea necesario.
+    | Tenancy selecciona el contexto tenant al inicializar su base de datos.
     |
     */
 
     'defaults' => [
-        'guard' => env('AUTH_GUARD', 'web'),
-        'passwords' => env('AUTH_PASSWORD_BROKER', 'central_users'),
+        'guard' => 'central',
+        'passwords' => 'central_users',
     ],
 
     /*
@@ -34,7 +34,7 @@ return [
     'guards' => [
 
         // Guard del dominio central (por defecto)
-        'web' => [
+        'central' => [
             'driver' => 'session',
             'provider' => 'central_users',
         ],
@@ -45,10 +45,6 @@ return [
             'provider' => 'tenant_users',
         ],
 
-        'customer' => [
-            'driver' => 'session',
-            'provider' => 'customers', // ← apunta aquí
-        ],
     ],
 
     /*
@@ -79,11 +75,6 @@ return [
             'model' => App\Models\Tenant\User::class,
         ],
 
-        // Proveedor de los clientes de cada tenant
-        'customers' => [  
-            'driver' => 'eloquent',
-            'model' => App\Models\Tenant\Customer::class,
-        ],
     ],
 
     /*
@@ -105,11 +96,8 @@ return [
 
         'central_users' => [
             'provider' => 'central_users',
-            'connection' => env('DB_CONNECTION', 'central'),
-            'table' => env(
-                'AUTH_PASSWORD_RESET_TOKEN_TABLE',
-                'password_reset_tokens'
-            ),
+            'connection' => env('DB_CONNECTION', 'sqlite'),
+            'table' => 'central_password_reset_tokens',
             'expire' => 60,
             'throttle' => 60,
         ],
@@ -117,13 +105,6 @@ return [
         'tenant_users' => [
             'provider' => 'tenant_users',
             'connection' => 'tenant',
-            'table' => 'password_reset_tokens',
-            'expire' => 60,
-            'throttle' => 60,
-        ],
-
-        'customers' => [
-            'provider' => 'customers',
             'table' => 'password_reset_tokens',
             'expire' => 60,
             'throttle' => 60,

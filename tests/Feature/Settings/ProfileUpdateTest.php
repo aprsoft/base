@@ -10,7 +10,7 @@ class ProfileUpdateTest extends TestCase
 
     public function test_profile_page_is_displayed(): void
     {
-        $this->actingAs(User::factory()->create());
+        $this->actingAs(User::factory()->create(), 'tenant');
 
         $this->get('/settings/profile')->assertOk();
     }
@@ -21,7 +21,7 @@ class ProfileUpdateTest extends TestCase
         $user = User::factory()->create(); // Usuario ordinario (ID 2).
 
         $response = $this
-            ->actingAs($user)
+            ->actingAs($user, 'tenant')
             ->put('/settings/profile', [
                 'name' => 'Test User',
                 'email' => 'test@example.com',
@@ -44,7 +44,7 @@ class ProfileUpdateTest extends TestCase
         $user = User::factory()->create(); // Usuario ordinario (ID 2).
 
         $response = $this
-            ->actingAs($user)
+            ->actingAs($user, 'tenant')
             ->put('/settings/profile', [
                 'name' => 'Test User',
                 'email' => $user->email,
@@ -62,11 +62,11 @@ class ProfileUpdateTest extends TestCase
         User::factory()->create(); // Cuenta principal protegida (ID 1).
         $user = User::factory()->create(); // Usuario ordinario (ID 2).
 
-        $this->actingAs($user)
+        $this->actingAs($user, 'tenant')
             ->delete('/settings/profile')
             ->assertNotFound();
 
-        $this->assertAuthenticatedAs($user);
+        $this->assertAuthenticatedAs($user, 'tenant');
         $this->assertDatabaseHas('users', [
             'id' => $user->id,
             'deleted_at' => null,

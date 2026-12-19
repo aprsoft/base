@@ -11,7 +11,7 @@ final class DocumentPolicy
 {
     public function view(User $actor, Document $document): bool
     {
-        return $actor->hasRole('SuperAdmin', 'web')
+        return $actor->hasRole('SuperAdmin', 'tenant')
             || $actor->can('documents.view');
     }
 
@@ -19,7 +19,7 @@ final class DocumentPolicy
     {
         return $this->view($actor, $document)
             && (
-                $actor->hasRole('SuperAdmin', 'web')
+                $actor->hasRole('SuperAdmin', 'tenant')
                 || $actor->can('documents.email')
             );
     }

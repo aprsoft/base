@@ -15,13 +15,13 @@ beforeEach(function (): void {
 
 it('muestra permisos nuevos del guard web a SuperAdmin al crear un rol', function (): void {
     $superAdmin = User::factory()->create();
-    $superAdminRole = Role::create(['name' => 'SuperAdmin', 'guard_name' => 'web']);
+    $superAdminRole = Role::create(['name' => 'SuperAdmin', 'guard_name' => 'tenant']);
     $superAdmin->assignRole($superAdminRole);
 
-    $first = Permission::create(['name' => 'inventario.index', 'guard_name' => 'web']);
-    $second = Permission::create(['name' => 'inventario.create', 'guard_name' => 'web']);
+    $first = Permission::create(['name' => 'inventario.index', 'guard_name' => 'tenant']);
+    $second = Permission::create(['name' => 'inventario.create', 'guard_name' => 'tenant']);
 
-    Livewire::actingAs($superAdmin)
+    Livewire::actingAs($superAdmin, 'tenant')
         ->test(CreateRole::class)
         ->assertViewHas('permissions', fn ($permissions): bool =>
             $permissions->contains('id', $first->id)
@@ -41,21 +41,21 @@ it('muestra permisos nuevos del guard web a SuperAdmin al crear un rol', functio
 
 it('reproduce que crear un permiso no lo hace asignable para un editor comun', function (): void {
     $editor = User::factory()->create();
-    $createRoles = Permission::create(['name' => 'roles.create', 'guard_name' => 'web']);
-    $createPermissions = Permission::create(['name' => 'permissions.create', 'guard_name' => 'web']);
+    $createRoles = Permission::create(['name' => 'roles.create', 'guard_name' => 'tenant']);
+    $createPermissions = Permission::create(['name' => 'permissions.create', 'guard_name' => 'tenant']);
     $editor->givePermissionTo([$createRoles, $createPermissions]);
 
     // El editor puede crear permisos, pero no puede delegar permisos que no tiene.
-    Livewire::actingAs($editor)
+    Livewire::actingAs($editor, 'tenant')
         ->test(CreatePermission::class)
         ->set('permission', 'inventario.create')
         ->call('save')
         ->assertHasNoErrors()
         ->assertRedirect(route('permissions.index'));
 
-    $created = Permission::findByName('inventario.create', 'web');
+    $created = Permission::findByName('inventario.create', 'tenant');
 
-    Livewire::actingAs($editor)
+    Livewire::actingAs($editor, 'tenant')
         ->test(CreateRole::class)
         ->assertViewHas('permissions', fn ($permissions): bool =>
             ! $permissions->contains('id', $created->id)
@@ -66,17 +66,17 @@ it('reproduce que crear un permiso no lo hace asignable para un editor comun', f
 it('muestra el permiso nuevo al editor cuando este recibe autorizacion para asignarlo', function (): void {
     $editor = User::factory()->create();
     $editor->givePermissionTo(
-        Permission::create(['name' => 'roles.create', 'guard_name' => 'web'])
+        Permission::create(['name' => 'roles.create', 'guard_name' => 'tenant'])
     );
 
     $permission = Permission::create([
         'name' => 'inventario.create',
-        'guard_name' => 'web',
+        'guard_name' => 'tenant',
     ]);
 
     $editor->givePermissionTo($permission);
 
-    Livewire::actingAs($editor)
+    Livewire::actingAs($editor, 'tenant')
         ->test(CreateRole::class)
         ->assertViewHas('permissions', fn ($permissions): bool =>
             $permissions->contains('id', $permission->id)
@@ -88,7 +88,7 @@ it('no mezcla permisos de otro guard aunque el usuario sea SuperAdmin', function
     $superAdmin = User::factory()->create();
     $superAdmin->assignRole(Role::create([
         'name' => 'SuperAdmin',
-        'guard_name' => 'web',
+        'guard_name' => 'tenant',
     ]));
 
     $permission = Permission::create([
@@ -96,7 +96,7 @@ it('no mezcla permisos de otro guard aunque el usuario sea SuperAdmin', function
         'guard_name' => 'api',
     ]);
 
-    Livewire::actingAs($superAdmin)
+    Livewire::actingAs($superAdmin, 'tenant')
         ->test(CreateRole::class)
         ->assertViewHas('permissions', fn ($permissions): bool =>
             ! $permissions->contains('id', $permission->id)
@@ -107,7 +107,7 @@ it('no mezcla permisos de otro guard aunque el usuario sea SuperAdmin', function
 it('agrupa automaticamente cualquier modulo sin modificar la vista Blade', function (): void {
     $permission = Permission::create([
         'name' => 'facturacion.dte.emitir',
-        'guard_name' => 'web',
+        'guard_name' => 'tenant',
     ]);
 
     $catalog = app(PermissionCatalog::class);

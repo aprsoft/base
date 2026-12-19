@@ -24,7 +24,7 @@ class AuthenticationTest extends TestCase
             'password' => 'password',
         ]);
 
-        $this->assertAuthenticated();
+        $this->assertAuthenticated('tenant');
         $response->assertRedirect(route('dashboard', absolute: false));
     }
 
@@ -37,16 +37,16 @@ class AuthenticationTest extends TestCase
             'password' => 'wrong-password',
         ]);
 
-        $this->assertGuest();
+        $this->assertGuest('tenant');
     }
 
     public function test_users_can_logout(): void
     {
         $user = User::factory()->create();
 
-        $response = $this->actingAs($user)->post('/logout');
+        $response = $this->actingAs($user, 'tenant')->post('/logout');
 
-        $this->assertGuest();
+        $this->assertGuest('tenant');
         $response->assertRedirect(route('login'));
         $this->get(route('dashboard'))->assertRedirect(route('login'));
         $this->get(route('login'))->assertOk();

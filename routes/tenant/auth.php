@@ -9,7 +9,7 @@ use App\Http\Controllers\Tenant\Auth\RegistrationController;
 use App\Http\Controllers\Tenant\Auth\VerificationController;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware('guest:web')->group(function () {
+Route::middleware('guest:tenant')->group(function () {
 
     // Route::get('register', [RegistrationController::class, 'create'])->name('register');
     // Route::post('register', [RegistrationController::class, 'store']);
@@ -22,7 +22,7 @@ Route::middleware('guest:web')->group(function () {
     Route::post('forgot-password', [PasswordResetLinkController::class, 'store'])->name('password.email');
  });
 
-Route::middleware('auth:web')->group(function () {
+Route::middleware('auth:tenant')->group(function () {
 
   
     Route::get('verify-email', [VerificationController::class, 'notice'])->name('verification.notice');
@@ -33,7 +33,7 @@ Route::middleware('auth:web')->group(function () {
     Route::post('confirm-password', [ConfirmationController::class, 'store'])->name('confirmation.store');
 });
 
-Route::middleware(['auth:web'])->group(function () {
+Route::middleware(['auth:tenant'])->group(function () {
     Route::get('settings/profile', [Settings\ProfileController::class, 'edit'])->name('settings.profile.edit');
     Route::put('settings/profile', [Settings\ProfileController::class, 'update'])->name('settings.profile.update');
     // Autoeliminación deshabilitada en BASE; conservar para reutilizar.
@@ -42,5 +42,5 @@ Route::middleware(['auth:web'])->group(function () {
     Route::put('settings/password', [Settings\PasswordController::class, 'update'])->name('settings.password.update');
 });
 
-Route::post('logout', [LoginController::class, 'destroy'])->middleware('auth:web')->name('logout');
+Route::post('logout', [LoginController::class, 'destroy'])->middleware('auth:tenant')->name('logout');
 

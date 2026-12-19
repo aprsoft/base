@@ -39,11 +39,11 @@ class RolePolicy
 
     private function isManageable(Role $role): bool
     {
-        return $role->guard_name === 'web' && $role->name !== 'SuperAdmin';
+        return $role->guard_name === 'tenant' && $role->name !== 'SuperAdmin';
     }
 
     private function allowed(User $actor, string $permission): bool
     {
-        return $actor->hasRole('SuperAdmin', 'web') || $actor->can($permission);
+        return $actor->hasRole('SuperAdmin', 'tenant') || $actor->can($permission);
     }
 }

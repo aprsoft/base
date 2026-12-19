@@ -181,7 +181,7 @@ final class PdfActions extends Component
 
     private function actor(): User
     {
-        $actor = Auth::guard('web')->user();
+        $actor = Auth::guard('tenant')->user();
 
         abort_unless($actor instanceof User, 403);
 

@@ -15,10 +15,10 @@
     >
         <span
             class="flex items-center justify-center text-center mr-3 overflow-hidden rounded-full h-11 w-11 bg-gray-200 text-black dark:bg-gray-700 dark:text-white">
-            {{ Auth::user()->initials() }}
+            {{ Auth::guard('tenant')->user()->initials() }}
         </span>
 
-       <span class="block mr-1 font-medium text-theme-sm">{{ Auth::user()->name }}</span>
+       <span class="block mr-1 font-medium text-theme-sm">{{ Auth::guard('tenant')->user()->name }}</span>
 
         <!-- Chevron Icon -->
         <svg
@@ -46,8 +46,8 @@
     >
         <!-- User Info -->
         <div>
-            <span class="block font-medium text-gray-700 text-theme-sm dark:text-gray-400">{{ Auth::user()->name }}</span>
-            <span class="mt-0.5 block text-theme-xs text-gray-500 dark:text-gray-400">{{ Auth::user()->email }}</span>
+            <span class="block font-medium text-gray-700 text-theme-sm dark:text-gray-400">{{ Auth::guard('tenant')->user()->name }}</span>
+            <span class="mt-0.5 block text-theme-xs text-gray-500 dark:text-gray-400">{{ Auth::guard('tenant')->user()->email }}</span>
         </div>
 
         <!-- Menu Items -->

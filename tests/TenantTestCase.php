@@ -37,6 +37,7 @@ abstract class TenantTestCase extends TestCase
             'database.connections.sqlite.database' => ':memory:',
             'database.connections.sqlite.url' => null,
             'tenancy.database.central_connection' => 'sqlite',
+            'auth.passwords.central_users.connection' => 'sqlite',
             'tenancy.database.template_tenant_connection' => 'sqlite',
             'tenancy.database.prefix' => 'tenant_',
             'cache.default' => 'array',

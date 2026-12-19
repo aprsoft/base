@@ -65,7 +65,7 @@ class CreatePermission extends Component
                     config('permission.table_names.permissions'),
                     'name'
                 )->where(
-                    fn ($query) => $query->where('guard_name', 'web')
+                    fn ($query) => $query->where('guard_name', 'tenant')
                 ),
             ],
         ], [
@@ -75,7 +75,7 @@ class CreatePermission extends Component
 
         $permission = Permission::create([
             'name' => $validated['permission'],
-            'guard_name' => 'web',
+            'guard_name' => 'tenant',
         ]);
 
         return $permission->name;
