@@ -26,7 +26,7 @@ Artisan::command('central:admin', function () {
         $this->error($validator->errors()->first());
         return 1;
     }
-    (new \Database\Seeders\Central\CentralRolePermissionSeeder())->run();
+    (new \Database\Seeders\Central\RolePermissionSeeder())->run();
     \App\Models\Central\User::create(compact('name','email','password'))->assignRole('SuperAdmin');
     $this->info('Administrador central creado.');
     return 0;

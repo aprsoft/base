@@ -2,14 +2,17 @@
 
 namespace Database\Seeders;
 
+use Database\Seeders\Central\CentralDatabaseSeeder;
 use Illuminate\Database\Seeder;
-use Database\Seeders\Tenant\TenantSeeder;
-use Database\Seeders\Central\CentralRolePermissionSeeder;
 
 class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        $this->call(tenant() ? TenantSeeder::class : CentralRolePermissionSeeder::class);
+        if (tenant() !== null) {
+            throw new \LogicException('DatabaseSeeder requiere el contexto central.');
+        }
+
+        $this->call(CentralDatabaseSeeder::class);
     }
 }

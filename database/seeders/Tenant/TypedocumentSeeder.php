@@ -10,9 +10,13 @@ class TypedocumentSeeder extends Seeder
     /**
      * Run the database seeds.
      */
+    use InsertsMissingCatalogRows;
+
     public function run(): void
     {
-        DB::table('typedocuments')->insert([
+        $this->requireTenantContext();
+
+        DB::transaction(fn () => $this->insertMissingRows('typedocuments', [
             ['id' => 1,  'name' => 'AVISO DE COBRO', 'transacciontype' => 'INGRESO',       'tipo' => null,             'codigo' => null, 'abrev' => null,   'created_at' => now(), 'updated_at' => now()],
             ['id' => 2,  'name' => 'NOTA DE VENTA',  'transacciontype' => 'INGRESO',       'tipo' => null,             'codigo' => null, 'abrev' => null,   'created_at' => now(), 'updated_at' => now()],
             ['id' => 3,  'name' => 'NOTA DE COMPRA', 'transacciontype' => 'EGRESO',        'tipo' => null,             'codigo' => null, 'abrev' => null,   'created_at' => now(), 'updated_at' => now()],
@@ -31,7 +35,7 @@ class TypedocumentSeeder extends Seeder
             ['id' => 16, 'name' => 'FACTURA EXENTA', 'transacciontype' => 'INGRESO',      'tipo' => 'TRIBUTARIO',     'codigo' => 34,   'abrev' => 'FA(E)','created_at' => now(), 'updated_at' => now()],
             ['id' => 17, 'name' => 'BOLETA',         'transacciontype' => 'INGRESO',      'tipo' => 'TRIBUTARIO',     'codigo' => 39,   'abrev' => 'BO',  'created_at' => now(), 'updated_at' => now()],
             ['id' => 18, 'name' => 'GUIA DE DESPACHO','transacciontype' => 'NO APLICA',   'tipo' => 'TRIBUTARIO',     'codigo' => 52,   'abrev' => 'GD',  'created_at' => now(), 'updated_at' => now()],
-        ]);
+        ], ['name', 'codigo', 'transacciontype']));
     }
 }
 
