@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\Pdf\Classes\Contracts;
 
-use App\Models\User;
+use App\Models\Tenant\User;
 
 interface PdfDocument
 {

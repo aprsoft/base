@@ -44,3 +44,24 @@ test('una petición web de otro dominio sin tenancy se rechaza', function () {
         fn () => response('unexpected'),
     ))->toThrow(NotFoundHttpException::class);
 });
+
+
+test('la reorganización conserva los modelos y los tipos polimórficos previos', function () {
+    expect(config('auth.providers.users.model'))->toBe(\App\Models\Tenant\User::class);
+    expect(config('auth.providers.central_users.model'))->toBe(\App\Models\Central\User::class);
+    expect((new \App\Models\Tenant\User)->getMorphClass())->toBe('App\\Models\\User');
+    expect(\Illuminate\Database\Eloquent\Relations\Relation::getMorphedModel('App\\Models\\User'))->toBe(\App\Models\Tenant\User::class);
+    expect(\App\Models\Tenant\User::factory())->toBeInstanceOf(\Database\Factories\UserFactory::class);
+});
+
+test('las rutas y vistas resuelven los contextos reorganizados', function () {
+    expect(Route::getRoutes()->getByName('central.login')->getControllerClass())->toBe(\App\Http\Controllers\Central\Auth\LoginController::class);
+    expect(Route::getRoutes()->getByName('users.index')->getControllerClass())->toBe(\App\Http\Controllers\Tenant\UserController::class);
+
+    foreach (['central.auth.form', 'layouts.central.app', 'layouts.tenant.app', 'tenant.auth.signin', 'tenant.users.index', 'livewire.tenant.user.create-user', 'tenant.pdf.documents.dte', 'tenant.mail.pdf-document'] as $name) {
+        expect(view()->exists($name))->toBeTrue();
+    }
+
+    expect(class_exists(\App\Livewire\Tenant\User\CreateUser::class))->toBeTrue();
+    expect(class_exists(\App\Policies\Tenant\UserPolicy::class))->toBeTrue();
+});

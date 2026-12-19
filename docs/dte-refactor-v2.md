@@ -21,7 +21,7 @@ rama backup/dte-before-refactor-20261030-0801cc7.
 
 ## Limitaciones para integrar a BASE
 
-En el HEAD inspeccionado no existen App\Models\Document ni App\Models\Company,
+En el HEAD inspeccionado no existen App\Models\Tenant\Document ni App\Models\Tenant\Company,
 ni tablas de documentos, detalles, relaciones o emisores. El legado depende de
 esos modelos, por lo que no se puede crear un adaptador Eloquent confiable sin
 verificar el esquema real. La V2 es un servicio de API utilizable con arrays ya

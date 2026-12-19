@@ -1,9 +1,9 @@
 <?php
 
-use App\Livewire\User\CreateUser;
-use App\Livewire\User\EditUser;
-use App\Livewire\User\ShowUser;
-use App\Models\User;
+use App\Livewire\Tenant\User\CreateUser;
+use App\Livewire\Tenant\User\EditUser;
+use App\Livewire\Tenant\User\ShowUser;
+use App\Models\Tenant\User;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Password;
 use Livewire\Livewire;

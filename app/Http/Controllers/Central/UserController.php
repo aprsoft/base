@@ -13,14 +13,14 @@ class UserController
 {
     public function index()
     {
-        Gate::authorize('central.users.manage');
+        Gate::authorize('manage', User::class);
         return view('central.users', ['users' => User::withTrashed()->with('roles')->paginate(20),
             'roles' => Role::where('guard_name', 'central')->orderBy('name')->pluck('name')]);
     }
 
     public function store(Request $request)
     {
-        Gate::authorize('central.users.manage');
+        Gate::authorize('manage', User::class);
         $data = $request->validate([
             'name' => 'required|string|max:150', 'email' => 'required|email|max:255|unique:central_users,email',
             'password' => ['required','confirmed',Password::min(12)],
@@ -33,7 +33,7 @@ class UserController
 
     public function suspend(Request $request, string $user)
     {
-        Gate::authorize('central.users.manage');
+        Gate::authorize('manage', User::class);
         $target = User::findOrFail($user);
         abort_if($target->is($request->user('central')), 403);
         $target->delete();
@@ -42,7 +42,7 @@ class UserController
 
     public function restore(string $user)
     {
-        Gate::authorize('central.users.manage');
+        Gate::authorize('manage', User::class);
         User::onlyTrashed()->findOrFail($user)->restore();
         return back()->with('status','Usuario restaurado.');
     }

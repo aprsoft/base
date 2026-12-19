@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-use App\Models\Company;
-use App\Models\Customer;
-use App\Models\Document;
-use App\Models\Typedocument;
+use App\Models\Tenant\Company;
+use App\Models\Tenant\Customer;
+use App\Models\Tenant\Document;
+use App\Models\Tenant\Typedocument;
 use App\Services\Document\serviceFacturaAfecta;
 use App\Services\Document\serviceNotaCredito;
 use App\Services\Dte\Post\Classes\DteApiFactory;

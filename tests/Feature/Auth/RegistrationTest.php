@@ -2,7 +2,7 @@
 
 namespace Tests\Feature\Auth;
 
-use App\Models\User;
+use App\Models\Tenant\User;
 use Tests\TenantTestCase as TestCase;
 
 class RegistrationTest extends TestCase

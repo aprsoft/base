@@ -2,8 +2,8 @@
 
 namespace App\Services\Dte\Post\Classes;
 
-use App\Models\Document;
-use App\Models\ErrorDte;
+use App\Models\Tenant\Document;
+use App\Models\Tenant\ErrorDte;
 use App\Services\Dte\Post\Classes\DteResponse;
 
 

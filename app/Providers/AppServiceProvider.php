@@ -2,15 +2,15 @@
 
 namespace App\Providers;
 
-use App\Models\Document;
-use App\Models\ErrorLog;
-use App\Models\User;
-use App\Policies\DocumentPolicy;
-use App\Policies\ErrorLogPolicy;
-use App\Policies\PermissionPolicy;
-use App\Policies\ProfilePolicy;
-use App\Policies\RolePolicy;
-use App\Policies\UserPolicy;
+use App\Models\Tenant\Document;
+use App\Models\Tenant\ErrorLog;
+use App\Models\Tenant\User;
+use App\Policies\Tenant\DocumentPolicy;
+use App\Policies\Tenant\ErrorLogPolicy;
+use App\Policies\Tenant\PermissionPolicy;
+use App\Policies\Tenant\ProfilePolicy;
+use App\Policies\Tenant\RolePolicy;
+use App\Policies\Tenant\UserPolicy;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Spatie\Permission\Models\Permission;
@@ -25,6 +25,11 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Conservar el tipo polimórfico empleado en las asignaciones existentes.
+        \Illuminate\Database\Eloquent\Relations\Relation::morphMap(['App\\Models\\User' => User::class]);
+
+        Gate::policy(\App\Models\Central\Tenant::class, \App\Policies\Central\TenantPolicy::class);
+        Gate::policy(\App\Models\Central\User::class, \App\Policies\Central\UserPolicy::class);
         Gate::policy(User::class, UserPolicy::class);
         Gate::policy(Document::class, DocumentPolicy::class);
         Gate::policy(Role::class, RolePolicy::class);

@@ -1,8 +1,8 @@
 <?php
 
-use App\Livewire\Role\CreateRole;
-use App\Livewire\Role\EditRole;
-use App\Models\User;
+use App\Livewire\Tenant\Role\CreateRole;
+use App\Livewire\Tenant\Role\EditRole;
+use App\Models\Tenant\User;
 use Illuminate\Support\Facades\Gate;
 use Livewire\Livewire;
 use Spatie\Permission\Models\Permission;

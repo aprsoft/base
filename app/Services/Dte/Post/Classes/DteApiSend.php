@@ -2,7 +2,7 @@
 
 namespace App\Services\Dte\Post\Classes;
 
-use App\Models\Company;
+use App\Models\Tenant\Company;
 
 
 class DteApiSend

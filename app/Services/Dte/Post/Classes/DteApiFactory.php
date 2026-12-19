@@ -2,7 +2,7 @@
 
 namespace App\Services\Dte\Post\Classes;
 
-use App\Models\Document;
+use App\Models\Tenant\Document;
 use App\Services\Dte\Post\Mapper\BoletaAfecta;
 use App\Services\Dte\Post\Mapper\BoletaExenta;
 use App\Services\Dte\Post\Mapper\FacturaAfecta;

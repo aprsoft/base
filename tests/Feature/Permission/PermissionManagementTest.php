@@ -1,8 +1,8 @@
 <?php
 
-use App\Livewire\Permission\CreatePermission;
-use App\Livewire\Permission\EditPermission;
-use App\Models\User;
+use App\Livewire\Tenant\Permission\CreatePermission;
+use App\Livewire\Tenant\Permission\EditPermission;
+use App\Models\Tenant\User;
 use Illuminate\Support\Facades\Gate;
 use Livewire\Livewire;
 use Spatie\Permission\Models\Permission;

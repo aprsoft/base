@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Central;
 
 use App\Models\Central\Tenant;
-use App\Models\User as TenantUser;
+use App\Models\Tenant\User as TenantUser;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rules\Password;
@@ -13,13 +13,13 @@ class TenantController
 {
     public function index()
     {
-        Gate::authorize('central.tenants.view');
+        Gate::authorize('viewAny', Tenant::class);
         return view('central.tenants', ['tenants' => Tenant::withTrashed()->with('domains')->orderBy('id')->paginate(20)]);
     }
 
     public function store(Request $request)
     {
-        Gate::authorize('central.tenants.manage');
+        Gate::authorize('manage', Tenant::class);
 
         $data = $request->validate([
             'id' => ['required','string','max:40','regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/','unique:tenants,id'],
@@ -51,21 +51,21 @@ class TenantController
 
     public function suspend(string $tenant)
     {
-        Gate::authorize('central.tenants.manage');
+        Gate::authorize('manage', Tenant::class);
         Tenant::query()->findOrFail($tenant)->delete();
         return back()->with('status', 'Tenant suspendido. Sus datos se conservan.');
     }
 
     public function restore(string $tenant)
     {
-        Gate::authorize('central.tenants.manage');
+        Gate::authorize('manage', Tenant::class);
         Tenant::onlyTrashed()->findOrFail($tenant)->restore();
         return back()->with('status', 'Tenant restaurado.');
     }
 
     public function destroy(Request $request, string $tenant)
     {
-        Gate::authorize('central.tenants.destroy');
+        Gate::authorize('forceDelete', Tenant::class);
         $request->validate(['confirmation' => ['required', 'string', 'in:'.$tenant]]);
         // Exclusivamente tenants previamente suspendidos.
         Tenant::onlyTrashed()->findOrFail($tenant)->forceDelete();

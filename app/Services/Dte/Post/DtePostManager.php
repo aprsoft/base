@@ -2,7 +2,7 @@
 
 namespace App\Services\Dte\Post;
 
-use App\Models\Document;
+use App\Models\Tenant\Document;
 use App\Services\Dte\Post\Classes\DteApiFactory;
 use App\Services\Dte\Post\Classes\DteApiResponse;
 use App\Services\Dte\Post\Classes\DteApiSend;

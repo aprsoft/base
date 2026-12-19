@@ -1,4 +1,4 @@
-@extends('central.layout')
+@extends('layouts.central.app')
 @section('content')
 <h1>Tenants</h1>@can('central.tenants.manage')
 <section><h2>Crear tenant</h2><form method="POST" action="{{ route('central.tenants.store') }}">@csrf

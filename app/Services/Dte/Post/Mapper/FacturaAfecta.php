@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Services\Dte\Post\Mapper;
 
-use App\Models\Company;
-use App\Models\Document;
+use App\Models\Tenant\Company;
+use App\Models\Tenant\Document;
 use DomainException;
 use LogicException;
 

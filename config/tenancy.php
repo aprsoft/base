@@ -193,7 +193,7 @@ return [
      * Parameters used by the tenants:seed command.
      */
     'seeder_parameters' => [
-        '--class' => \Database\Seeders\TenantSeeder::class, // root seeder class
+        '--class' => \Database\Seeders\Tenant\TenantSeeder::class, // root seeder class
         // '--force' => true, // This needs to be true to seed tenant databases in production
     ],
 ];

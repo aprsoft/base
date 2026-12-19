@@ -2,8 +2,8 @@
 
 namespace App\Services\Dte\Get;
 
-use App\Models\Company;
-use App\Models\Document;
+use App\Models\Tenant\Company;
+use App\Models\Tenant\Document;
 
 
 class DteApiCompanieGet

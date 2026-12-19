@@ -2,7 +2,7 @@
 
 namespace Tests\Feature\Settings;
 
-use App\Models\User;
+use App\Models\Tenant\User;
 use Illuminate\Support\Facades\Hash;
 use Tests\TenantTestCase as TestCase;
 

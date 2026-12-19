@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Services\Pdf\Classes;
 
-use App\Models\Document;
-use App\Models\User;
+use App\Models\Tenant\Document;
+use App\Models\Tenant\User;
 use App\Services\Dte\Get\DteApiCompanieGet;
 use App\Services\Dte\Stamp\TimbrePdf417Service;
 use App\Services\Pdf\Classes\Contracts\PdfDocument;
@@ -34,7 +34,7 @@ final class DocumentDtePdf implements PdfDocument
 
     public function view(): string
     {
-        return 'pdf.documents.dte';
+        return 'tenant.pdf.documents.dte';
     }
 
     public function data(int $recordId): array

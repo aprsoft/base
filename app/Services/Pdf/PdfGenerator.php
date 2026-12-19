@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\Pdf;
 
-use App\Models\User;
+use App\Models\Tenant\User;
 use App\Services\Pdf\Classes\Contracts\PdfDocument;
 use App\Services\Pdf\Classes\PdfRegistry;
 use Spatie\LaravelPdf\Facades\Pdf;

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Jobs;
 
 use App\Mail\GenericMail;
-use App\Models\User;
+use App\Models\Tenant\User;
 use App\Services\Pdf\PdfGenerator;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -50,7 +50,7 @@ final class SendPdfEmailJob implements ShouldQueue
         // El PDF viaja como adjunto al enviar; nunca como carga binaria del Job.
         Mail::to($this->recipient)->send(new GenericMail(
             subjectLine: $document->subject($this->recordId),
-            viewName: 'mail.pdf-document',
+            viewName: 'tenant.mail.pdf-document',
             data: ['documentName' => $document->subject($this->recordId)],
             customAttachments: [[
                 'data' => $content,

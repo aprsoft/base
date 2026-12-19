@@ -1,8 +1,8 @@
 <?php
 
-use App\Livewire\Permission\CreatePermission;
-use App\Livewire\Role\CreateRole;
-use App\Models\User;
+use App\Livewire\Tenant\Permission\CreatePermission;
+use App\Livewire\Tenant\Role\CreateRole;
+use App\Models\Tenant\User;
 use App\Support\Permissions\PermissionCatalog;
 use Livewire\Livewire;
 use Spatie\Permission\Models\Permission;

@@ -2,7 +2,7 @@
 
 namespace App\Services\Dte\Get;
 
-use App\Models\Company;
+use App\Models\Tenant\Company;
 
 class DteApiSupplierGet
 {  

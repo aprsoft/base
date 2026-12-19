@@ -3,7 +3,7 @@
 La rama dev adopta multi-base por dominio. Central conserva los nombres históricos
 de migraciones de usuarios, permisos y errores por compatibilidad con instalaciones
 anteriores. El modelo central usa central_users y el guard central; el modelo
-existente App\\Models\\User usa web y la conexión tenant. Las tablas históricas
+existente App\\Models\\Tenant\\User usa web y la conexión tenant. Las tablas históricas
 de negocio ya presentes en una BD central no se borran ni se transfieren
 automáticamente. Antes de actualizar una instalación con datos, respaldar y
 planificar una importación verificada a un tenant. No usar migrate:fresh ni

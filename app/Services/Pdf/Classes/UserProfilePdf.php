@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\Pdf\Classes;
 
-use App\Models\User;
+use App\Models\Tenant\User;
 use App\Services\Pdf\Classes\Contracts\PdfDocument;
 use Illuminate\Support\Facades\Gate;
 
@@ -24,7 +24,7 @@ final class UserProfilePdf implements PdfDocument
 
     public function view(): string
     {
-        return 'pdf.users.profile';
+        return 'tenant.pdf.users.profile';
     }
 
     public function data(int $recordId): array

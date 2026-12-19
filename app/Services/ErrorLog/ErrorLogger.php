@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace App\Services\ErrorLog;
 
-use App\Models\ErrorLog;
+use App\Models\Central\ErrorLog as CentralErrorLog;
+use App\Models\Tenant\ErrorLog as TenantErrorLog;
 use Illuminate\Support\Facades\Log;
 use Throwable;
 
@@ -34,7 +35,9 @@ final class ErrorLogger
                 ? substr($file, strlen($prefix))
                 : basename($file);
 
-            ErrorLog::query()->create([
+            $model = tenant() === null ? CentralErrorLog::class : TenantErrorLog::class;
+
+            $model::query()->create([
                 'message' => 'Error interno ('.class_basename($exception).')',
                 'exception' => $exception::class,
                 'file' => $file,

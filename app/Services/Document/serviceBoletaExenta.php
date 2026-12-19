@@ -2,8 +2,8 @@
 
 namespace App\Services\Document;
 
-use App\Models\Document;
-use App\Models\Detail;
+use App\Models\Tenant\Document;
+use App\Models\Tenant\Detail;
 
 class serviceBoletaExenta
 {

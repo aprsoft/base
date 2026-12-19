@@ -7,10 +7,12 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\User>
+ * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Tenant\User>
  */
 class UserFactory extends Factory
 {
+    protected $model = \App\Models\Tenant\User::class;
+
     /**
      * The current password being used by the factory.
      */
