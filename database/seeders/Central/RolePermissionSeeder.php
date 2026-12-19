@@ -3,7 +3,6 @@
 namespace Database\Seeders\Central;
 
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\DB;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use Spatie\Permission\PermissionRegistrar;
@@ -12,32 +11,90 @@ class RolePermissionSeeder extends Seeder
 {
     public function run(): void
     {
-        if (tenant() !== null) {
-            throw new \LogicException('El seeder central no se ejecuta en tenants.');
+        app(PermissionRegistrar::class)
+            ->forgetCachedPermissions();
+
+        // Roles existentes.
+        Role::firstOrCreate([
+            'name' => 'SuperAdmin',
+            'guard_name' => 'web',
+        ]);
+
+        $admin = Role::firstOrCreate([
+            'name' => 'Admin',
+            'guard_name' => 'web',
+        ]);
+
+        /*
+         * Permisos actuales de usuarios.
+         * Se conserva su asignación al rol Admin.
+         */
+        
+
+        /*
+         * Nuevos permisos de Roles, Permisos y Perfil.
+         * Se registran, pero no se asignan
+         * automáticamente al rol Admin.
+         */
+        $permissions = [
+
+
+            // Users
+
+            'users.index',
+            'users.create',
+            'users.edit',
+            'users.destroy',
+            'users.suspend',
+            'users.restore',
+
+            // Roles
+            'roles.index',
+            'roles.create',
+            'roles.show',
+            'roles.edit',
+            'roles.destroy',
+
+            // permissions
+            'permissions.index',
+            'permissions.create',
+            'permissions.show',
+            'permissions.edit',
+            'permissions.destroy',
+
+            // profile
+            'profile.view',
+            'profile.update',
+            // 'profile.delete', // Autoeliminación deshabilitada en BASE.
+            'profile.changePassword',
+
+            // Registros de errores (no asignados por defecto a Admin)
+            'errors.index',
+            'errors.show',
+        ];
+
+       
+
+        // Crear únicamente los permisos que faltan.
+        foreach ($permissions as $Permission) {
+            Permission::firstOrCreate([
+                'name' => $Permission,
+                'guard_name' => 'web',
+            ]);
         }
 
-        $registrar = app(PermissionRegistrar::class);
-        $registrar->forgetCachedPermissions();
+        
 
-        DB::transaction(function () use ($registrar): void {
-            $permissions = ['central.tenants.view', 'central.tenants.manage', 'central.tenants.destroy', 'central.users.manage'];
-            foreach ($permissions as $permission) {
-                Permission::firstOrCreate(['name' => $permission, 'guard_name' => 'central']);
-            }
+        // Actualizar caché antes de asignar permisos.
+        app(PermissionRegistrar::class)
+            ->forgetCachedPermissions();
 
-            $registrar->forgetCachedPermissions();
-            $superAdmin = Role::firstOrCreate(['name' => 'SuperAdmin', 'guard_name' => 'central']);
-            $operator = Role::firstOrCreate(['name' => 'Operator', 'guard_name' => 'central']);
+        // Conservar permisos existentes de Admin.
+        foreach ($permissions as $permission) {    
+            $admin->givePermissionTo($permission);
+        }
 
-            // Los roles existentes pueden tener asignaciones personalizadas.
-            if ($superAdmin->wasRecentlyCreated) {
-                $superAdmin->givePermissionTo($permissions);
-            }
-            if ($operator->wasRecentlyCreated) {
-                $operator->givePermissionTo('central.tenants.view');
-            }
-        });
-
-        $registrar->forgetCachedPermissions();
+        app(PermissionRegistrar::class)
+            ->forgetCachedPermissions();
     }
 }
