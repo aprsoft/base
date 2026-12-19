@@ -10,12 +10,12 @@ use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Str;
 use Spatie\Permission\Traits\HasRoles;
 
-#[\Illuminate\Database\Eloquent\Attributes\UseFactory(\Database\Factories\UserFactory::class)]
+#[\Illuminate\Database\Eloquent\Attributes\UseFactory(\Database\Factories\Tenant\UserFactory::class)]
 class User extends Authenticatable
 {
     use \Stancl\Tenancy\Database\Concerns\TenantConnection;
 
-    /** @use HasFactory<\Database\Factories\UserFactory> */
+    /** @use HasFactory<\Database\Factories\Tenant\UserFactory> */
     use HasFactory, Notifiable, SoftDeletes;
     use HasRoles;
 

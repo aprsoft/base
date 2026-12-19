@@ -51,7 +51,7 @@ test('la reorganización conserva los modelos y los tipos polimórficos previos'
     expect(config('auth.providers.central_users.model'))->toBe(\App\Models\Central\User::class);
     expect((new \App\Models\Tenant\User)->getMorphClass())->toBe('App\\Models\\User');
     expect(\Illuminate\Database\Eloquent\Relations\Relation::getMorphedModel('App\\Models\\User'))->toBe(\App\Models\Tenant\User::class);
-    expect(\App\Models\Tenant\User::factory())->toBeInstanceOf(\Database\Factories\UserFactory::class);
+    expect(\App\Models\Tenant\User::factory())->toBeInstanceOf(\Database\Factories\Tenant\UserFactory::class);
 });
 
 test('las rutas y vistas resuelven los contextos reorganizados', function () {
@@ -64,4 +64,24 @@ test('las rutas y vistas resuelven los contextos reorganizados', function () {
 
     expect(class_exists(\App\Livewire\Tenant\User\CreateUser::class))->toBeTrue();
     expect(class_exists(\App\Policies\Tenant\UserPolicy::class))->toBeTrue();
+});
+
+test('las factories de usuarios respetan sus modelos y atributos central y tenant', function () {
+    $centralFactory = \App\Models\Central\User::factory();
+    $tenantFactory = \App\Models\Tenant\User::factory();
+
+    expect($centralFactory)->toBeInstanceOf(\Database\Factories\Central\UserFactory::class);
+    expect($tenantFactory)->toBeInstanceOf(\Database\Factories\Tenant\UserFactory::class);
+
+    $central = $centralFactory->make();
+    $tenant = $tenantFactory->make();
+
+    expect($central)->toBeInstanceOf(\App\Models\Central\User::class);
+    expect($tenant)->toBeInstanceOf(\App\Models\Tenant\User::class);
+    expect($central->getTable())->toBe('central_users');
+    expect($tenant->getTable())->toBe('users');
+    expect($central->getAttributes())->not->toHaveKey('email_verified_at');
+    expect($tenant->getAttributes())->toHaveKey('email_verified_at');
+    expect($central->exists)->toBeFalse();
+    expect($tenant->exists)->toBeFalse();
 });
