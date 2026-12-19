@@ -7,11 +7,11 @@ use Illuminate\Support\Facades\DB;
 
 class ChileAdministrativeDivisionsSeeder extends Seeder
 {
-    use InsertsMissingCatalogRows;
-
     public function run(): void
     {
-        $this->requireTenantContext();
+        if (tenant() === null) {
+            throw new \LogicException('Este seeder requiere un tenant activo.');
+        }
         $now = now();
 
         // Fuente: SSR dev, 36699d9. Solo divisiones administrativas generales.
@@ -443,20 +443,40 @@ class ChileAdministrativeDivisionsSeeder extends Seeder
         ];
 
         DB::transaction(function () use ($regions, $provinces, $communes, $now): void {
-            $this->insertMissingRows('regions', array_map(fn ($row) => [
-                'id' => $row[0], 'name' => $row[1], 'code' => $row[2],
-                'created_at' => $now, 'updated_at' => $now,
-            ], $regions), ['code']);
+            $catalogs = [
+                'regions' => [
+                    'columns' => ['id', 'name', 'code'],
+                    'identity' => ['code'],
+                    'rows' => $regions,
+                ],
+                'provinces' => [
+                    'columns' => ['id', 'name', 'region_id'],
+                    'identity' => ['name', 'region_id'],
+                    'rows' => $provinces,
+                ],
+                'communes' => [
+                    'columns' => ['id', 'name', 'province_id'],
+                    'identity' => ['name', 'province_id'],
+                    'rows' => $communes,
+                ],
+            ];
 
-            $this->insertMissingRows('provinces', array_map(fn ($row) => [
-                'id' => $row[0], 'name' => $row[1], 'region_id' => $row[2],
-                'created_at' => $now, 'updated_at' => $now,
-            ], $provinces), ['name', 'region_id']);
+            foreach ($catalogs as $table => $catalog) {
+                foreach ($catalog['rows'] as $values) {
+                    $row = array_combine($catalog['columns'], $values);
+                    $identity = array_intersect_key($row, array_flip($catalog['identity']));
+                    $id = DB::table($table)->where($identity)->value('id');
 
-            $this->insertMissingRows('communes', array_map(fn ($row) => [
-                'id' => $row[0], 'name' => $row[1], 'province_id' => $row[2],
-                'created_at' => $now, 'updated_at' => $now,
-            ], $communes), ['name', 'province_id']);
+                    if ($id === null) {
+                        DB::table($table)->insert($row + [
+                            'created_at' => $now,
+                            'updated_at' => $now,
+                        ]);
+                    } elseif ((int) $id !== $row['id']) {
+                        throw new \LogicException("Identificador geográfico incompatible en {$table}, ID {$row['id']}.");
+                    }
+                }
+            }
         });
     }
 }

@@ -7,11 +7,11 @@ use Illuminate\Support\Facades\DB;
 
 class ChileCitiesSeeder extends Seeder
 {
-    use InsertsMissingCatalogRows;
-
     public function run(): void
     {
-        $this->requireTenantContext();
+        if (tenant() === null) {
+            throw new \LogicException('Este seeder requiere un tenant activo.');
+        }
         // Fuente: SSR dev, 36699d9. Se conserva el catálogo de 42 ciudades.
         $cities = [
 

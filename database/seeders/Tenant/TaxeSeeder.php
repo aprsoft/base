@@ -7,16 +7,28 @@ use Illuminate\Support\Facades\DB;
 
 class TaxeSeeder extends Seeder
 {
-    use InsertsMissingCatalogRows;
-
     public function run(): void
     {
-        $this->requireTenantContext();
+        if (tenant() === null) {
+            throw new \LogicException('Este seeder requiere un tenant activo.');
+        }
 
         // Identificadores originales de BASE; no alterar los porcentajes existentes.
-        DB::transaction(fn () => $this->insertMissingRows('taxes', [
+        $taxes = [
             ['id' => 1, 'name' => 'normal', 'porcentaje' => 19],
             ['id' => 2, 'name' => 'exento', 'porcentaje' => 1],
-        ], ['name']));
+        ];
+
+        DB::transaction(function () use ($taxes): void {
+            foreach ($taxes as $tax) {
+                $id = DB::table('taxes')->where('name', $tax['name'])->value('id');
+
+                if ($id === null) {
+                    DB::table('taxes')->insert($tax);
+                } elseif ((int) $id !== $tax['id']) {
+                    throw new \LogicException('El identificador del impuesto no coincide con el catálogo.');
+                }
+            }
+        });
     }
 }

@@ -7,15 +7,15 @@ use Illuminate\Support\Facades\DB;
 
 class ServiceSeeder extends Seeder
 {
-    use InsertsMissingCatalogRows;
-
     public function run(): void
     {
-        $this->requireTenantContext();
+        if (tenant() === null) {
+            throw new \LogicException('Este seeder requiere un tenant activo.');
+        }
 
         // Mantener IDs y clasificación. Los importes y tramos particulares no se replican.
         // Los servicios que traían precios quedan no vigentes hasta su configuración.
-        DB::transaction(fn () => $this->insertMissingRows('services', [
+        $services = [
             ['id' => '1','name' => 'CARGO FIJO','taxe_id' => '2','typeservice_id' => '1','servicestate_id' => '1','estado_servicio' => 'NO VIGENTE','tipo_servicio' => 'BASICOS','tramo_inicial' => null,'tramo_final' => null,'es_tramo' => NULL,'valor' => null,'iva' => null,'total' => null,'created_at' => now(),'updated_at' => now()],
             ['id' => '2','name' => 'TRAMO 1 (1 a 15 METROS CUBICOS]','taxe_id' => '2','typeservice_id' => '1','servicestate_id' => '1','estado_servicio' => 'NO VIGENTE','tipo_servicio' => 'BASICOS','tramo_inicial' => null,'tramo_final' => null,'es_tramo' => '1','valor' => null,'iva' => null,'total' => null,'created_at' => now(),'updated_at' => now()],
             ['id' => '3','name' => 'TRAMO 2 (16 a 25 METROS CUBICOS]','taxe_id' => '2','typeservice_id' => '1','servicestate_id' => '1','estado_servicio' => 'NO VIGENTE','tipo_servicio' => 'BASICOS','tramo_inicial' => null,'tramo_final' => null,'es_tramo' => '1','valor' => null,'iva' => null,'total' => null,'created_at' => now(),'updated_at' => now()],
@@ -42,6 +42,22 @@ class ServiceSeeder extends Seeder
             ['id' => '24','name' => 'INSTALACION DE MEDIDOR','taxe_id' => '2','typeservice_id' => '2','servicestate_id' => '1','estado_servicio' => 'NO VIGENTE','tipo_servicio' => 'SERVICIOS','tramo_inicial' => null,'tramo_final' => null,'es_tramo' => NULL,'valor' => null,'iva' => null,'total' => null,'created_at' => now(),'updated_at' => now()],
             ['id' => '25','name' => 'DIFERENCIA CONSUMO','taxe_id' => '2','typeservice_id' => '2','servicestate_id' => '1','estado_servicio' => 'NO VIGENTE','tipo_servicio' => 'SERVICIOS','tramo_inicial' => null,'tramo_final' => null,'es_tramo' => NULL,'valor' => null,'iva' => null,'total' => null,'created_at' => now(),'updated_at' => now()],
             ['id' => '26','name' => 'ABONO  MEDIDOR','taxe_id' => '2','typeservice_id' => '2','servicestate_id' => '1','estado_servicio' => 'NO VIGENTE','tipo_servicio' => 'SERVICIOS','tramo_inicial' => null,'tramo_final' => null,'es_tramo' => NULL,'valor' => null,'iva' => null,'total' => null,'created_at' => now(),'updated_at' => now()],
-        ], [], false));
+        ];
+
+        DB::transaction(function () use ($services): void {
+            $existingIds = DB::table('services')
+                ->whereIn('id', array_column($services, 'id'))
+                ->pluck('id')
+                ->all();
+
+            $missing = array_values(array_filter(
+                $services,
+                fn (array $service): bool => ! in_array($service['id'], $existingIds)
+            ));
+
+            if ($missing !== []) {
+                DB::table('services')->insert($missing);
+            }
+        });
     }
 }
