@@ -107,7 +107,7 @@ class TenancyServiceProvider extends ServiceProvider
     public function boot()
     {
         $this->bootEvents();
-        $this->mapRoutes();
+        // $this->mapRoutes();
 
         // Suspender un tenant no elimina sus datos. La BD se elimina solo con forceDelete().
         Tenant::forceDeleting(function (Tenant $tenant): void {

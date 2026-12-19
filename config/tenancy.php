@@ -2,11 +2,12 @@
 
 declare(strict_types=1);
 
-use Stancl\Tenancy\Database\Models\Domain;
 use App\Models\Central\Tenant;
+use Database\Seeders\Tenant\TenantDatabaseSeeder;
+use Stancl\Tenancy\Database\Models\Domain;
 
 return [
-    'tenant_model' => Tenant::class,
+    'tenant_model' => \App\Models\Central\Tenant::class,
     'id_generator' => Stancl\Tenancy\UUIDGenerator::class,
 
     'domain_model' => Domain::class,
@@ -193,7 +194,10 @@ return [
      * Parameters used by the tenants:seed command.
      */
     'seeder_parameters' => [
-        '--class' => \Database\Seeders\Tenant\TenantSeeder::class, // root seeder class
-        // '--force' => true, // This needs to be true to seed tenant databases in production
+       
+
+        /* '--class' => 'DatabaseSeeder', // root seeder class */
+        '--class' => TenantDatabaseSeeder::class, // root seeder class
+        // '--force' => true, // Debe ser true para ejecutar seeders de tenants en producción
     ],
 ];
