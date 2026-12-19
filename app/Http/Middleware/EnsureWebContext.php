@@ -16,6 +16,15 @@ class EnsureWebContext
         // por ausencia de middleware de identificación (incluidos endpoints Livewire).
         abort_unless($central === (tenant() === null), 404);
 
+        if (! $central) {
+            abort_unless(tenant()->domains()->where('domain', $request->getHost())->exists(), 404);
+        }
+
+        if (! $central && ! app()->environment('testing')) {
+            abort_unless(config('session.driver') === 'database', 503, 'El tenant requiere sesiones en base de datos.');
+            abort_unless(in_array(config('cache.default'), ['redis', 'memcached'], true), 503, 'El tenant requiere caché compatible con etiquetas.');
+        }
+
         return $next($request);
     }
 }

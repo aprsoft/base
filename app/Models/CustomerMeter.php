@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Relations\Pivot;
 
 class CustomerMeter extends Pivot
 {
+    use \Stancl\Tenancy\Database\Concerns\TenantConnection;
+
     protected $guarded = ['id'];
 
     public function customer()

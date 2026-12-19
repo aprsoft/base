@@ -15,6 +15,8 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->web(prepend: [EnsureWebContext::class]);
+        $middleware->redirectGuestsTo(fn (\Illuminate\Http\Request $request) => tenant() ? route('login') : route('central.login'));
+        $middleware->redirectUsersTo(fn (\Illuminate\Http\Request $request) => tenant() ? route('dashboard') : route('central.dashboard'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
 

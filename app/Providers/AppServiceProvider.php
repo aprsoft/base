@@ -37,7 +37,11 @@ class AppServiceProvider extends ServiceProvider
         // Gate::define('profile.delete', [ProfilePolicy::class, 'delete']);
         Gate::define('profile.changePassword', [ProfilePolicy::class, 'changePassword']);
 
-        Gate::before(function (User $actor, string $ability, array $arguments = []): ?bool {
+        Gate::before(function (\Illuminate\Contracts\Auth\Authenticatable $actor, string $ability, array $arguments = []): ?bool {
+            if (! $actor instanceof User || tenant() === null) {
+                return null;
+            }
+
             $subject = $arguments[0] ?? null;
 
             // Estas acciones tienen restricciones que ni SuperAdmin puede omitir.

@@ -5,6 +5,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class Payment extends Model
 {
+    use \Stancl\Tenancy\Database\Concerns\TenantConnection;
+
 	protected $guarded=['id'];
 
    	public function documents()

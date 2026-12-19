@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class Supplier extends Model
 {
+    use \Stancl\Tenancy\Database\Concerns\TenantConnection;
+
     protected $guarded = ['id'];
 
     public function getFullNameAttribute() 

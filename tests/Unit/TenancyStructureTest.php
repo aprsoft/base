@@ -15,14 +15,17 @@ test('tenancy utiliza el modelo central con base de datos independiente', functi
     expect(Tenant::getCustomColumns())->toContain('deleted_at');
 });
 
-test('las rutas de negocio existentes quedan restringidas al dominio central', function () {
+test('las rutas centrales y las de negocio quedan separadas', function () {
     $central = config('tenancy.central_domains')[0];
 
-    foreach (['login', 'dashboard', 'users.index', 'documents.show'] as $name) {
+    foreach (['central.login', 'central.dashboard', 'central.users.index'] as $name) {
         expect(Route::getRoutes()->getByName($name)->getDomain())->toBe($central);
     }
 
-    expect(Route::has('tenant.home'))->toBeTrue();
+    foreach (['login', 'dashboard', 'users.index', 'documents.show'] as $name) {
+        $route = Route::getRoutes()->getByName($name);
+        expect($route->gatherMiddleware())->toContain(\Stancl\Tenancy\Middleware\InitializeTenancyByDomain::class);
+    }
 });
 
 test('una petición web de otro dominio sin tenancy se rechaza', function () {

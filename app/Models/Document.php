@@ -7,6 +7,8 @@ use Illuminate\Support\Facades\DB;
 
 class Document extends Model
 {
+    use \Stancl\Tenancy\Database\Concerns\TenantConnection;
+
     protected $guarded = ['id'];
 
     public function getExentoAttribute(): int

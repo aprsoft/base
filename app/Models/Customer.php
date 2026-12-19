@@ -8,6 +8,8 @@ use Freshwork\ChileanBundle\Rut;
 
 class Customer extends Model
 {
+    use \Stancl\Tenancy\Database\Concerns\TenantConnection;
+
 	protected $guarded = ['id'];
 	// protected $with = ['meter'];
 

@@ -26,6 +26,10 @@ class SendEmailJob implements ShouldQueue
 
     public function handle(): void
     {
+        if (tenant() === null) {
+            throw new \LogicException('El trabajo de correo requiere un tenant activo.');
+        }
+
         Mail::to($this->payload['to'])
             ->send(
                 new GenericMail(

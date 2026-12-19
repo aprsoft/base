@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class Reading extends Model
 {
+    use \Stancl\Tenancy\Database\Concerns\TenantConnection;
+
     protected $guarded = ['id'];
 
     //------------------ Accesor/Mutator --------------------//

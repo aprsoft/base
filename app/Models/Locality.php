@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class Locality extends Model
 {
+    use \Stancl\Tenancy\Database\Concerns\TenantConnection;
+
 	protected $guarded = ['id'];  
     
     public function sectors()

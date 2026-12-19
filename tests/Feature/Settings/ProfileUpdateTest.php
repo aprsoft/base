@@ -3,12 +3,10 @@
 namespace Tests\Feature\Settings;
 
 use App\Models\User;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Tests\TestCase;
+use Tests\TenantTestCase as TestCase;
 
 class ProfileUpdateTest extends TestCase
 {
-    use RefreshDatabase;
 
     public function test_profile_page_is_displayed(): void
     {

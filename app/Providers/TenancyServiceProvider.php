@@ -28,7 +28,7 @@ class TenancyServiceProvider extends ServiceProvider
                 JobPipeline::make([
                     Jobs\CreateDatabase::class,
                     Jobs\MigrateDatabase::class,
-                    // Jobs\SeedDatabase::class,
+                    Jobs\SeedDatabase::class,
 
                     // Your own jobs to prepare the tenant.
                     // Provision API keys, create S3 buckets, anything you want!
@@ -73,9 +73,21 @@ class TenancyServiceProvider extends ServiceProvider
             ],
 
             Events\BootstrappingTenancy::class => [],
-            Events\TenancyBootstrapped::class => [],
+            Events\TenancyBootstrapped::class => [
+                function (Events\TenancyBootstrapped $event): void {
+                    config(['permission.cache.key' => 'spatie.permission.cache.tenant.'.tenant('id')]);
+                    app(\Spatie\Permission\PermissionRegistrar::class)->initializeCache();
+                    \Illuminate\Support\Facades\Auth::forgetGuards();
+                },
+            ],
             Events\RevertingToCentralContext::class => [],
-            Events\RevertedToCentralContext::class => [],
+            Events\RevertedToCentralContext::class => [
+                function (): void {
+                    config(['permission.cache.key' => 'spatie.permission.cache']);
+                    app(\Spatie\Permission\PermissionRegistrar::class)->initializeCache();
+                    \Illuminate\Support\Facades\Auth::forgetGuards();
+                },
+            ],
 
             // Resource syncing
             Events\SyncedResourceSaved::class => [
@@ -101,6 +113,14 @@ class TenancyServiceProvider extends ServiceProvider
         Tenant::forceDeleting(function (Tenant $tenant): void {
             Jobs\DeleteDatabase::dispatchSync($tenant);
         });
+
+        // Livewire 4 mantiene su ruta con hash; ningún endpoint interactivo es central.
+        $tenantMiddleware = ['web', Middleware\InitializeTenancyByDomain::class,
+            Middleware\PreventAccessFromCentralDomains::class, Middleware\ScopeSessions::class, 'auth:web'];
+
+        \Livewire\Livewire::setUpdateRoute(fn ($handle, $path) => Route::post($path, $handle)->middleware($tenantMiddleware));
+        \Livewire\Features\SupportFileUploads\FilePreviewController::$middleware = $tenantMiddleware;
+        config(['livewire.temporary_file_upload.middleware' => array_merge($tenantMiddleware, ['throttle:60,1'])]);
 
         $this->makeTenancyMiddlewareHighestPriority();
     }

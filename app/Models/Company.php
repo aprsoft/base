@@ -6,5 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Company extends Model
 {
+    use \Stancl\Tenancy\Database\Concerns\TenantConnection;
+
     protected $guarded=['id'];
 }

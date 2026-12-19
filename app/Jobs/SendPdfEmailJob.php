@@ -36,6 +36,10 @@ final class SendPdfEmailJob implements ShouldQueue
 
     public function handle(PdfGenerator $pdfs): void
     {
+        if (tenant() === null) {
+            throw new \LogicException('El trabajo de correo requiere un tenant activo.');
+        }
+
         // El solicitante puede haber perdido permisos mientras esperaba la cola.
         $actor = User::query()->findOrFail($this->actorId);
 

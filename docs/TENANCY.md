@@ -1,0 +1,46 @@
+# Tenancy 3.10.1 en BASE
+
+La rama dev adopta multi-base por dominio. Central conserva los nombres históricos
+de migraciones de usuarios, permisos y errores por compatibilidad con instalaciones
+anteriores. El modelo central usa central_users y el guard central; el modelo
+existente App\\Models\\User usa web y la conexión tenant. Las tablas históricas
+de negocio ya presentes en una BD central no se borran ni se transfieren
+automáticamente. Antes de actualizar una instalación con datos, respaldar y
+planificar una importación verificada a un tenant. No usar migrate:fresh ni
+rollback sobre esa instalación.
+
+## Entorno de desarrollo nuevo
+
+- APP_URL debe apuntar al dominio central (por ejemplo http://base.test).
+- TENANCY_CENTRAL_DOMAIN permite indicar ese hostname explícitamente.
+- Los subdominios de tenants deben resolver al mismo servidor.
+- CACHE_STORE=redis, SESSION_DRIVER=database; SESSION_DOMAIN no se comparte.
+- DB_CONNECTION=mysql y una base central nueva o previamente auditada.
+- Configurar Redis y las colas de base de datos central. El worker debe ejecutarse
+  en el contexto central; Tenancy restaura el contexto de cada job.
+- Verificar que los nombres de base generados con el prefijo tenant no coincidan
+  con bases existentes.
+
+Tras comprobar destino y respaldos, aplicar migraciones centrales con
+php artisan migrate y crear el administrador central con php artisan central:admin.
+El comando solicita contraseña de forma interactiva, sin cuenta predeterminada.
+Ingresar en /central/login. Crear un tenant inicial desde el panel. El dominio
+se publica después del aprovisionamiento y creación del administrador local.
+Las migraciones tenant se ejecutan mediante el pipeline de Tenancy.
+
+Los seeders de empresas, usuarios de demostración y tarifas no se ejecutan
+automáticamente. Registrar los datos reales, catálogos restantes y credenciales
+OpenFactura por tenant antes de operar DTE. No compartir credenciales ni ejecutar
+pruebas de emisión real sin autorización. Si falla el aprovisionamiento, puede
+quedar un registro o BD parcial sin dominio; inspeccionar y respaldar antes de
+reintentar o eliminar. Suspender conserva la BD; eliminar definitivamente desde
+central requiere tenant suspendido y confirmar su ID (destructivo).
+
+## Pruebas
+
+Los tests Feature usan SQLite aislado en archivos temporales y central en memoria;
+no apuntan al MySQL real. Requieren pdo_sqlite y PHP compatible con Composer.
+Comenzar con php artisan test --filter=TenancyStructureTest y la prueba
+TenancyIsolationTest. No ejecutar tests de OpenFactura en vivo sin sandbox y
+autorización. Validar en especial login por subdominio, Livewire, recuperación,
+roles, permisos, sesiones, PDF, colas y dos tenants con datos distintos.
