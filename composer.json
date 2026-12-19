@@ -19,6 +19,7 @@
         "spatie/browsershot": "^5.4",
         "spatie/laravel-pdf": "^2.14",
         "spatie/laravel-permission": "^8.3",
+        "stancl/tenancy": "^3.10",
         "tecnickcom/tc-lib-barcode": "^2.17"
     },
     "require-dev": {
