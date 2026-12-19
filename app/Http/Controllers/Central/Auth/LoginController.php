@@ -10,7 +10,7 @@ class LoginController
 {
     public function login()
     {
-        return view('central.auth.form', ['mode' => 'login']);
+        return view('pages.central.auth.signin');
     }
 
     public function authenticate(Request $request)

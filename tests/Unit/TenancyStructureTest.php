@@ -58,7 +58,7 @@ test('las rutas y vistas resuelven los contextos reorganizados', function () {
     expect(Route::getRoutes()->getByName('central.login')->getControllerClass())->toBe(\App\Http\Controllers\Central\Auth\LoginController::class);
     expect(Route::getRoutes()->getByName('users.index')->getControllerClass())->toBe(\App\Http\Controllers\Tenant\UserController::class);
 
-    foreach (['central.auth.form', 'layouts.central.app', 'layouts.tenant.app', 'tenant.auth.signin', 'tenant.users.index', 'livewire.tenant.user.create-user', 'tenant.pdf.documents.dte', 'tenant.mail.pdf-document'] as $name) {
+    foreach (['pages.central.auth.signin', 'pages.central.auth.forgot-password', 'pages.central.auth.reset-password', 'layouts.central.fullscreen-layout', 'layouts.central.app', 'layouts.tenant.app', 'tenant.auth.signin', 'tenant.users.index', 'livewire.tenant.user.create-user', 'tenant.pdf.documents.dte', 'tenant.mail.pdf-document'] as $name) {
         expect(view()->exists($name))->toBeTrue();
     }
 

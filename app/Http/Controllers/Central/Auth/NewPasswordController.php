@@ -13,7 +13,7 @@ class NewPasswordController
 {
     public function reset(Request $request, string $token)
     {
-        return view('central.auth.form', ['mode' => 'reset', 'token' => $token, 'email' => $request->query('email')]);
+        return view('pages.central.auth.reset-password', ['token' => $token, 'email' => $request->query('email')]);
     }
 
     public function updatePassword(Request $request)

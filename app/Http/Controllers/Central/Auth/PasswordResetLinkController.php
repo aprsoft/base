@@ -9,7 +9,7 @@ class PasswordResetLinkController
 {
     public function forgot()
     {
-        return view('central.auth.form', ['mode' => 'forgot']);
+        return view('pages.central.auth.forgot-password');
     }
 
     public function sendReset(Request $request)

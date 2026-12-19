@@ -1,3 +1,140 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Administración central</title><style>
-body{font:16px system-ui,sans-serif;background:#f6f7f9;color:#192432;margin:0}header{background:#163555;color:white;padding:1rem 5%;display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}header a{color:white}main{max-width:1050px;margin:2rem auto;padding:0 1rem}section{background:white;border:1px solid #dce2e8;border-radius:8px;padding:1.25rem;margin:1rem 0}label{display:block;margin:.7rem 0}input,select,button{font:inherit;padding:.55rem;border:1px solid #aab5c1;border-radius:5px;box-sizing:border-box}input{max-width:100%}button{background:#245c86;color:white;cursor:pointer}button.danger{background:#a82b35}table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:.75rem;border-bottom:1px solid #dce2e8;vertical-align:top}form.inline{display:inline-block}.status{color:#206b42}.errors{color:#a82b35}.scroll{overflow-x:auto}a{color:#245c86}nav{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}</style></head>
-<body><header><strong>Administración central</strong>@auth('central')<nav><a href="{{ route('central.dashboard') }}">Tenants</a>@can('central.users.manage')<a href="{{ route('central.users.index') }}">Usuarios</a>@endcan<form class="inline" method="POST" action="{{ route('central.logout') }}">@csrf<button>Cerrar sesión</button></form></nav>@endauth</header><main>@if(session('status'))<p class="status">{{ session('status') }}</p>@endif @if($errors->any())<ul class="errors">@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>@endif @yield('content')</main></body></html>
+<!DOCTYPE html>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="h-full">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <link rel="icon" href="{{ asset('images/logo/gota-de-agua.png') }}" type="image/png">
+
+
+    <title>{{ $title ?? 'No Define' }} | APRSOFT</title>
+
+    <!-- Scripts -->
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @livewireStyles
+
+    <!-- Alpine.js -->
+    {{-- <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script> --}}
+
+    <!-- Theme Store -->
+    <script>
+        document.addEventListener('alpine:init', () => {
+            Alpine.store('theme', {
+                init() {
+                    const savedTheme = localStorage.getItem('theme');
+                    const systemTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' :
+                        'light';
+                    this.theme = savedTheme || systemTheme;
+                    this.updateTheme();
+                },
+                theme: 'light',
+                toggle() {
+                    this.theme = this.theme === 'light' ? 'dark' : 'light';
+                    localStorage.setItem('theme', this.theme);
+                    this.updateTheme();
+                },
+                updateTheme() {
+                    const html = document.documentElement;
+                    const body = document.body;
+                    if (this.theme === 'dark') {
+                        html.classList.add('dark');
+                        body.classList.add('dark', 'bg-gray-900');
+                    } else {
+                        html.classList.remove('dark');
+                        body.classList.remove('dark', 'bg-gray-900');
+                    }
+                }
+            });
+
+            Alpine.store('sidebar', {
+                // Initialize based on screen size
+                isExpanded: window.innerWidth >= 1280, // true for desktop, false for mobile
+                isMobileOpen: false,
+                isHovered: false,
+
+                toggleExpanded() {
+                    this.isExpanded = !this.isExpanded;
+                    // When toggling desktop sidebar, ensure mobile menu is closed
+                    this.isMobileOpen = false;
+                },
+
+                toggleMobileOpen() {
+                    this.isMobileOpen = !this.isMobileOpen;
+                    // Don't modify isExpanded when toggling mobile menu
+                },
+
+                setMobileOpen(val) {
+                    this.isMobileOpen = val;
+                },
+
+                setHovered(val) {
+                    // Only allow hover effects on desktop when sidebar is collapsed
+                    if (window.innerWidth >= 1280 && !this.isExpanded) {
+                        this.isHovered = val;
+                    }
+                }
+            });
+        });
+    </script>
+
+    <!-- Apply dark mode immediately to prevent flash -->
+    <script>
+        (function() {
+            const savedTheme = localStorage.getItem('theme');
+            const systemTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            const theme = savedTheme || systemTheme;
+            if (theme === 'dark') {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        })();
+    </script>
+
+</head>
+
+<body
+    x-data="{ 'loaded': true}"
+    x-init="$store.sidebar.isExpanded = window.innerWidth >= 1280;
+    const checkMobile = () => {
+        if (window.innerWidth < 1280) {
+            $store.sidebar.setMobileOpen(false);
+            $store.sidebar.isExpanded = false;
+        } else {
+            $store.sidebar.isMobileOpen = false;
+            $store.sidebar.isExpanded = true;
+        }
+    };
+    window.addEventListener('resize', checkMobile);">
+    {{-- preloader --}}
+    <x-common.preloader/>
+    {{-- preloader end --}}
+
+    <div class="min-h-screen xl:flex">
+        @include('layouts.central.backdrop')
+        @include('layouts.central.sidebar')
+
+        <div class="flex-1 transition-all duration-300 ease-in-out"
+            :class="{
+                'xl:ml-[290px]': $store.sidebar.isExpanded || $store.sidebar.isHovered,
+                'xl:ml-[90px]': !$store.sidebar.isExpanded && !$store.sidebar.isHovered,
+                'ml-0': $store.sidebar.isMobileOpen
+            }">
+            <!-- app header start -->
+            @include('layouts.central.app-header')
+            <!-- app header end -->
+            
+            <div class="p-4 mx-auto max-w-(--breakpoint-2xl) md:p-6"> 
+                @include('central.partials.alert')
+                @yield('content')
+            </div>
+        </div>
+
+    </div>
+
+    @livewireScriptConfig
+    @stack('scripts')
+</body>
+
+</html>
