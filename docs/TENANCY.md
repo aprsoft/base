@@ -2,8 +2,8 @@
 
 La rama dev adopta multi-base por dominio. Central conserva los nombres históricos
 de migraciones de usuarios, permisos y errores por compatibilidad con instalaciones
-anteriores. El modelo central usa central_users y el guard central; el modelo
-existente App\\Models\\Tenant\\User usa tenant y la conexión tenant. Las tablas históricas
+anteriores. El modelo central usa `users` en la conexión central y el guard `central`; el modelo
+`App\\Models\\Tenant\\User` usa `users` en la conexión tenant y el guard `tenant`. Las tablas históricas
 de negocio ya presentes en una BD central no se borran ni se transfieren
 automáticamente. Antes de actualizar una instalación con datos, respaldar y
 planificar una importación verificada a un tenant. No usar migrate:fresh ni
@@ -44,8 +44,7 @@ central requiere tenant suspendido y confirmar su ID (destructivo).
 ## Transición de guards en instalaciones existentes
 
 Los guards activos son `central` y `tenant`. El middleware `web` se conserva;
-`web` y `customer` no son guards activos. La recuperación usa `central_password_reset_tokens`
-para central y `password_reset_tokens` en cada base tenant. Tenancy selecciona el
+`web` y `customer` no son guards activos. La recuperación usa `password_reset_tokens` en la base central y en cada base tenant. Tenancy selecciona el
 contexto de autenticación y descarta guards y brokers resueltos previamente.
 
 No ejecutar las migraciones sobre una instalación en uso sin respaldo y ventana

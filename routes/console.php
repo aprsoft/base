@@ -19,7 +19,7 @@ Artisan::command('central:admin', function () {
     $confirmation = $this->secret('Confirmar contraseña');
     $validator = \Illuminate\Support\Facades\Validator::make(
         compact('name','email','password') + ['password_confirmation' => $confirmation],
-        ['name' => 'required|string|max:150','email' => 'required|email|max:255|unique:central_users,email',
+        ['name' => 'required|string|max:150','email' => ['required', 'email', 'max:255', \Illuminate\Validation\Rule::unique(\App\Models\Central\User::class, 'email')],
             'password' => 'required|string|min:12|confirmed']
     );
     if ($validator->fails()) {

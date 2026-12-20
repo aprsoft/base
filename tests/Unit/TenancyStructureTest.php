@@ -52,7 +52,7 @@ test('la reorganización conserva los modelos y los tipos polimórficos previos'
     expect(array_keys(config('auth.guards')))->toBe(['central', 'tenant']);
     expect(config('auth.guards.central.provider'))->toBe('central_users');
     expect(config('auth.guards.tenant.provider'))->toBe('tenant_users');
-    expect(config('auth.passwords.central_users.table'))->toBe('central_password_reset_tokens');
+    expect(config('auth.passwords.central_users.table'))->toBe('password_reset_tokens');
     expect(config('auth.passwords.tenant_users.table'))->toBe('password_reset_tokens');
     expect(config('auth.providers.central_users.model'))->toBe(\App\Models\Central\User::class);
     expect((new \App\Models\Tenant\User)->getMorphClass())->toBe('App\\Models\\User');
@@ -84,7 +84,7 @@ test('las factories de usuarios respetan sus modelos y atributos central y tenan
 
     expect($central)->toBeInstanceOf(\App\Models\Central\User::class);
     expect($tenant)->toBeInstanceOf(\App\Models\Tenant\User::class);
-    expect($central->getTable())->toBe('central_users');
+    expect($central->getTable())->toBe('users');
     expect($tenant->getTable())->toBe('users');
     expect($central->getAttributes())->not->toHaveKey('email_verified_at');
     expect($tenant->getAttributes())->toHaveKey('email_verified_at');

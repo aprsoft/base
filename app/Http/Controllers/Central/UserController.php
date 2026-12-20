@@ -22,7 +22,7 @@ class UserController
     {
         Gate::authorize('manage', User::class);
         $data = $request->validate([
-            'name' => 'required|string|max:150', 'email' => 'required|email|max:255|unique:central_users,email',
+            'name' => 'required|string|max:150', 'email' => ['required', 'email', 'max:255', Rule::unique(User::class, 'email')],
             'password' => ['required','confirmed',Password::min(12)],
             'role' => ['required',Rule::in(['SuperAdmin','Admin'])],
         ]);

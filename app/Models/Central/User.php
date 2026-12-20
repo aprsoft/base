@@ -18,7 +18,6 @@ class User extends Authenticatable
     use HasFactory;
     use CentralConnection, HasRoles, Notifiable, SoftDeletes;
 
-    protected $table = 'central_users';
     protected $guard_name = 'central';
     protected $fillable = ['name', 'email', 'password'];
     protected $hidden = ['password', 'remember_token'];

@@ -54,6 +54,11 @@ test('los catálogos se inicializan sin usuarios ni tarifas particulares y se pu
 test('los seeders centrales no inicializan datos de tenant', function () {
     tenancy()->end();
 
+    expect(\Illuminate\Support\Facades\Schema::hasTable('users'))->toBeTrue()
+        ->and(\Illuminate\Support\Facades\Schema::hasTable('password_reset_tokens'))->toBeTrue()
+        ->and(\Illuminate\Support\Facades\Schema::hasTable('central_users'))->toBeFalse()
+        ->and(\Illuminate\Support\Facades\Schema::hasTable('central_password_reset_tokens'))->toBeFalse();
+
     $this->seed(DatabaseSeeder::class);
     $this->seed(DatabaseSeeder::class);
 
