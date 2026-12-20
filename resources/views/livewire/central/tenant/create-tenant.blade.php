@@ -84,8 +84,6 @@
 
                 <button
                     type="submit"
-                    wire:loading.attr="disabled"
-                    wire:target="save"
                     class="inline-flex min-w-40 items-center justify-center
                            rounded-lg bg-brand-500 px-4 py-2.5
                            text-sm font-medium text-white shadow-theme-xs
