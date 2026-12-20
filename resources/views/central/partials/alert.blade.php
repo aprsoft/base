@@ -15,3 +15,9 @@
         </x-ui.alert>
     </div>
 @endif
+
+@if(session('error'))
+    <div class="mb-4">
+        <x-ui.alert variant="error" :message="session('error')" />
+    </div>
+@endif

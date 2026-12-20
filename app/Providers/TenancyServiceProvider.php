@@ -116,11 +116,15 @@ class TenancyServiceProvider extends ServiceProvider
             Jobs\DeleteDatabase::dispatchSync($tenant);
         });
 
-        // Livewire 4 mantiene su ruta con hash; ningún endpoint interactivo es central.
+        // La ruta de actualización de Livewire se usa tanto en Central como en Tenant.
+        // Las cargas de archivos siguen siendo exclusivamente tenant.
         $tenantMiddleware = ['web', Middleware\InitializeTenancyByDomain::class,
             Middleware\PreventAccessFromCentralDomains::class, Middleware\ScopeSessions::class, 'auth:tenant'];
 
-        \Livewire\Livewire::setUpdateRoute(fn ($handle, $path) => Route::post($path, $handle)->middleware($tenantMiddleware));
+        \Livewire\Livewire::setUpdateRoute(fn ($handle, $path) => Route::post($path, $handle)->middleware([
+            'web', 'universal', Middleware\InitializeTenancyByDomain::class,
+            \App\Http\Middleware\ScopeLivewireSessions::class, 'auth',
+        ]));
         \Livewire\Features\SupportFileUploads\FilePreviewController::$middleware = $tenantMiddleware;
         config(['livewire.temporary_file_upload.middleware' => array_merge($tenantMiddleware, ['throttle:60,1'])]);
 

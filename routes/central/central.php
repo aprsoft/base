@@ -12,7 +12,10 @@ Route::domain(config('tenancy.central_domains')[0])->group(function () {
         
         Route::middleware('auth:central')->group(function () {
             Route::get('/',[TenantController::class,'index'])->name('dashboard');
-            Route::post('tenants',[TenantController::class,'store'])->name('tenants.store');
+            Route::get('tenants/listado/{status?}', [TenantController::class, 'index'])->name('tenants.index');
+            Route::get('tenants/create', [TenantController::class, 'create'])->name('tenants.create');
+            Route::get('tenants/{tenant}/edit', [TenantController::class, 'edit'])->name('tenants.edit');
+            Route::get('tenants/{tenant}', [TenantController::class, 'show'])->withTrashed()->name('tenants.show');
             Route::patch('tenants/{tenant}/suspend',[TenantController::class,'suspend'])->name('tenants.suspend');
             Route::patch('tenants/{tenant}/restore',[TenantController::class,'restore'])->name('tenants.restore');
             Route::delete('tenants/{tenant}',[TenantController::class,'destroy'])->name('tenants.destroy');

@@ -8,7 +8,7 @@ use Spatie\Permission\Models\Role;
 
 uses(Tests\TenantTestCase::class);
 
-test('los catálogos se inicializan sin usuarios ni tarifas particulares y se pueden repetir', function () {
+test('los catálogos y usuarios iniciales se crean sin tarifas particulares y se pueden repetir', function () {
     $this->seed(TenantDatabaseSeeder::class);
     $counts = [];
     foreach (['regions', 'provinces', 'communes', 'cities', 'typedocuments', 'taxes', 'services'] as $table) {
@@ -16,7 +16,9 @@ test('los catálogos se inicializan sin usuarios ni tarifas particulares y se pu
         expect($counts[$table])->toBeGreaterThan(0);
     }
 
-    expect(User::count())->toBe(0);
+    expect(User::count())->toBe(2);
+    expect(User::where('email', 'admin@aprsoft.cl')->firstOrFail()->hasRole('SuperAdmin', 'tenant'))->toBeTrue();
+    expect(User::where('email', 'first@aprsoft.cl')->firstOrFail()->hasRole('Admin', 'tenant'))->toBeTrue();
     expect(DB::table('companies')->count())->toBe(0);
     expect(DB::table('customers')->count())->toBe(0);
     expect(DB::table('services')->whereNotNull('valor')->count())->toBe(0);
@@ -36,6 +38,7 @@ test('los catálogos se inicializan sin usuarios ni tarifas particulares y se pu
     foreach ($counts as $table => $count) {
         expect(DB::table($table)->count())->toBe($count);
     }
+    expect(User::count())->toBe(2);
     expect(DB::table('services')->where('id', 1)->value('valor'))->toBe(9876);
     $admin = Role::findByName('Admin', 'tenant');
     expect($admin->hasPermissionTo('roles.create'))->toBeTrue();

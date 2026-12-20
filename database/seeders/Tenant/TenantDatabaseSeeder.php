@@ -14,6 +14,7 @@ class TenantDatabaseSeeder extends Seeder
 
         $this->call([
             RolePermissionSeeder::class,
+            UserSeeder::class,
             ChileAdministrativeDivisionsSeeder::class,
             ChileCitiesSeeder::class,
             TypedocumentSeeder::class,

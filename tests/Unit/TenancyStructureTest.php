@@ -18,7 +18,7 @@ test('tenancy utiliza el modelo central con base de datos independiente', functi
 test('las rutas centrales y las de negocio quedan separadas', function () {
     $central = config('tenancy.central_domains')[0];
 
-    foreach (['central.login', 'central.dashboard', 'central.users.index'] as $name) {
+    foreach (['central.login', 'central.dashboard', 'central.users.index', 'central.tenants.index', 'central.tenants.create', 'central.tenants.show', 'central.tenants.edit'] as $name) {
         expect(Route::getRoutes()->getByName($name)->getDomain())->toBe($central);
     }
 

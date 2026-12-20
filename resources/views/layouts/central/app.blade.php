@@ -133,6 +133,8 @@
 
     </div>
 
+    <x-ui.confirm-modal />
+
     @livewireScriptConfig
     @stack('scripts')
 </body>

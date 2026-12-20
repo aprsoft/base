@@ -19,7 +19,15 @@ class MenuHelper
         $items = [];
 
         if ($user->can('viewAny', Tenant::class)) {
-            $items[] = ['name' => 'Tenants', 'icon' => 'data-base', 'path' => route('central.dashboard', absolute: false)];
+            $subItems = [
+                ['name' => 'Listado', 'path' => route('central.tenants.index', ['status' => 'active'], absolute: false), 'pro' => false],
+            ];
+
+            if ($user->can('manage', Tenant::class)) {
+                $subItems[] = ['name' => 'Crear Inquilino', 'path' => route('central.tenants.create', absolute: false), 'pro' => false];
+            }
+
+            $items[] = ['name' => 'Inquilinos', 'icon' => 'data-base', 'subItems' => $subItems];
         }
 
         if ($user->can('manage', User::class)) {
