@@ -14,8 +14,10 @@ class CentralDatabaseSeeder extends Seeder
             );
         }
 
-        $this->call([
-            RolePermissionSeeder::class,
-        ]);
+        $this->call(RolePermissionSeeder::class);
+
+        if (app()->environment('local')) {
+            $this->call(UserSeeder::class);
+        }
     }
 }

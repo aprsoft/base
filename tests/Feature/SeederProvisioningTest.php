@@ -85,3 +85,52 @@ test('los seeders centrales no inicializan datos de tenant', function () {
     expect(Role::findByName('Admin', 'central')->hasPermissionTo('central.tenants.view', 'central'))->toBeFalse();
     expect(fn () => $this->seed(TenantDatabaseSeeder::class))->toThrow(LogicException::class);
 });
+
+test('el seeder de cuentas centrales se rechaza fuera del entorno local', function () {
+    tenancy()->end();
+
+    expect(fn () => (new \Database\Seeders\Central\UserSeeder())->run())
+        ->toThrow(LogicException::class);
+
+    expect(\App\Models\Central\User::count())->toBe(0);
+});
+
+test('el seeder local crea las cuentas centrales una vez, sin restaurar ni sobrescribir usuarios', function () {
+    tenancy()->end();
+    $originalEnvironment = app()->environment();
+    app()->instance('env', 'local');
+
+    try {
+        $superPassword = \Illuminate\Support\Str::random(32);
+        $adminPassword = \Illuminate\Support\Str::random(32);
+
+        $this->artisan('db:seed')
+            ->expectsQuestion('Contraseña local para admin@aprsoft.cl (mínimo 12 caracteres)', $superPassword)
+            ->expectsQuestion('Confirmar contraseña para admin@aprsoft.cl', $superPassword)
+            ->expectsQuestion('Contraseña local para admin.central@aprsoft.cl (mínimo 12 caracteres)', $adminPassword)
+            ->expectsQuestion('Confirmar contraseña para admin.central@aprsoft.cl', $adminPassword)
+            ->assertSuccessful();
+
+        $superAdmin = \App\Models\Central\User::where('email', 'admin@aprsoft.cl')->firstOrFail();
+        $admin = \App\Models\Central\User::where('email', 'admin.central@aprsoft.cl')->firstOrFail();
+
+        expect($superAdmin->hasRole('SuperAdmin', 'central'))->toBeTrue()
+            ->and($admin->hasRole('Admin', 'central'))->toBeTrue();
+        expect(\Illuminate\Support\Facades\Hash::check($superPassword, $superAdmin->password))->toBeTrue()
+            ->and(\Illuminate\Support\Facades\Hash::check($adminPassword, $admin->password))->toBeTrue();
+
+        $superHash = $superAdmin->password;
+        $adminHash = $admin->password;
+        $admin->delete();
+
+        $this->artisan('db:seed')->assertSuccessful();
+
+        expect(\App\Models\Central\User::withTrashed()->count())->toBe(2);
+        expect($superAdmin->fresh()->password)->toBe($superHash);
+        $suspended = \App\Models\Central\User::withTrashed()->findOrFail($admin->id);
+        expect($suspended->trashed())->toBeTrue()
+            ->and($suspended->password)->toBe($adminHash);
+    } finally {
+        app()->instance('env', $originalEnvironment);
+    }
+});

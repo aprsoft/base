@@ -28,8 +28,13 @@ Ingresar en /central/login. Crear un tenant inicial desde el panel. El dominio
 se publica después del aprovisionamiento y creación del administrador local.
 Las migraciones tenant se ejecutan mediante el pipeline de Tenancy.
 
-Los seeders de empresas, usuarios centrales de demostración y tarifas no se ejecutan
-automáticamente. Registrar los datos reales, catálogos restantes y credenciales
+En el entorno `local`, el seeder central ejecuta `UserSeeder` después de los
+roles y permisos: crea `admin@aprsoft.cl` (SuperAdmin) y `admin.central@aprsoft.cl`
+(Admin), solicitando y confirmando sus contraseñas de forma oculta. Las cuentas
+existentes, incluso suspendidas, se conservan sin cambiar sus contraseñas ni sus
+roles. En otros entornos no se crean estas cuentas automáticamente; usar el comando
+interactivo `central:admin` para el alta inicial autorizada.
+Los seeders de empresas y tarifas no se ejecutan automáticamente. Registrar los datos reales, catálogos restantes y credenciales
 OpenFactura por tenant antes de operar DTE. No compartir credenciales ni ejecutar
 pruebas de emisión real sin autorización. Si falla el aprovisionamiento, puede
 quedar un registro o BD parcial sin dominio; inspeccionar y respaldar antes de
