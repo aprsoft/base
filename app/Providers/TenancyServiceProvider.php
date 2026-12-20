@@ -122,7 +122,7 @@ class TenancyServiceProvider extends ServiceProvider
             Middleware\PreventAccessFromCentralDomains::class, Middleware\ScopeSessions::class, 'auth:tenant'];
 
         \Livewire\Livewire::setUpdateRoute(fn ($handle, $path) => Route::post($path, $handle)->middleware([
-            'web', 'universal', Middleware\InitializeTenancyByDomain::class,
+            \App\Http\Middleware\InitializeTenancyForLivewire::class, 'web',
             \App\Http\Middleware\ScopeLivewireSessions::class, 'auth',
         ]));
         \Livewire\Features\SupportFileUploads\FilePreviewController::$middleware = $tenantMiddleware;

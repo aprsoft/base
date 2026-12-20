@@ -42,3 +42,24 @@ test('un componente central no se ejecuta dentro del contexto tenant', function 
 
     Livewire::test(TenantTable::class)->assertForbidden();
 });
+
+test('la actualización Livewire desde central llega a la autenticación sin identificar un tenant', function () {
+    $previous = \Stancl\Tenancy\Middleware\InitializeTenancyByDomain::$onFail;
+    \Stancl\Tenancy\Middleware\InitializeTenancyByDomain::$onFail = null;
+
+    try {
+        $this->postJson(route('livewire.update'), [], ['X-Livewire' => 'true'])
+            ->assertUnauthorized();
+
+        expect(tenant())->toBeNull();
+    } finally {
+        \Stancl\Tenancy\Middleware\InitializeTenancyByDomain::$onFail = $previous;
+    }
+});
+
+test('la actualización Livewire rechaza un dominio que no pertenece a un tenant', function () {
+    $url = 'http://unregistered.'.config('tenancy.central_domains')[0].'/'.\Illuminate\Support\Facades\Route::getRoutes()->getByName('livewire.update')->uri();
+
+    $this->postJson($url, [], ['X-Livewire' => 'true'])
+        ->assertNotFound();
+});
