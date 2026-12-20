@@ -8,7 +8,7 @@ Route::domain(config('tenancy.central_domains')[0])->group(function () {
     Route::get('/', fn () => redirect()->route('central.login'))->name('central.home');
 
     Route::prefix('central')->name('central.')->group(function () {
-        require __DIR__.'/central/auth.php';
+        require __DIR__.'/auth.php';
         
         Route::middleware('auth:central')->group(function () {
             Route::get('/',[TenantController::class,'index'])->name('dashboard');
