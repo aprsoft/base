@@ -15,7 +15,7 @@ class UserSeeder extends Seeder
     {
         User::factory()->create([
             // 'name' => 'SuperAdmin',
-            'email' => 'SuperAdmin@aprsoft.cl',
+            'email' => 'superadmin@aprsoft.cl',
         ])->assignRole('SuperAdmin');
 
         User::factory()->create([
